@@ -346,7 +346,7 @@
   function tancarDialeg() { document.querySelectorAll(".pt-dialeg-fons").forEach((d) => d.remove()); }
 
   /* ---------- Reto oculto: 10 toques al engranaje de la P ----------
-     Cada toque gira la rueda un diente (30°). Si se para más de 3 s, vuelve
+     La rueda solo gira un diente (30°) en el 5.º toque y en el 10.º. Si se para más de 3 s, vuelve
      a contar desde cero. Al décimo toque sale el mensaje y se puede jugar
      «La máquina imposible» (retos.js, dificultat "oculta"). */
   let toquesRoda = 0, ultimToqueRoda = 0, giroRoda = 0;
@@ -355,9 +355,12 @@
     if (ara - ultimToqueRoda > 3000) toquesRoda = 0;
     ultimToqueRoda = ara;
     toquesRoda++;
-    giroRoda += 30;
-    g.style.transform = `rotate(${giroRoda}deg)`;
-    TK.audio.activar(); TK.audio.clic();
+    // Para que no se note el secreto, la rueda solo se mueve (un diente) en el 5.º y el 10.º toque
+    if (toquesRoda === 5 || toquesRoda === 10) {
+      giroRoda += 30;
+      g.style.transform = `rotate(${giroRoda}deg)`;
+      TK.audio.activar(); TK.audio.clic();
+    }
     if (toquesRoda >= 10) { toquesRoda = 0; obrirReteOcult(); }
   }
   function obrirReteOcult() {
