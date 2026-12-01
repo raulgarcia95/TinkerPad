@@ -519,7 +519,10 @@
       if (!otro || !otro.isDynamic()) continue;
       // Una pieza que cae porque no tiene espigas no cuenta como objetivo conseguido
       const q = suyo.pieza && suyo.pieza.p, cae = q && q.montaje && !q.montaje.fijo && !(q.montaje.n >= 1);
-      if ((yo.etiqueta === "campana" || yo.etiqueta === "meta") && !cae) alcanzarObjetivo(yo.pieza, yo.etiqueta);
+      if ((yo.etiqueta === "campana" || yo.etiqueta === "meta") && !cae) {
+        if (cuentaParaObjetivo(suyo.pieza)) alcanzarObjetivo(yo.pieza, yo.etiqueta);
+        else if (!estado.superado && pasosSimulados - avisoNoCuenta > 300) { avisoNoCuenta = pasosSimulados; avisar(TK.t("nomesBola"), "bombilla", 3000); }
+      }
       // Pinza-gatillo: se suelta si le cae algo que pese bastante
       if (yo.etiqueta === "gatillo" && yo.pieza.disparar && otro.mass() >= TK.GOMA.GATILLO) yo.pieza.disparar();
       // Pinza: una bola que pese, al golpear el mango, le abre la boca (el corcho no)
@@ -553,6 +556,20 @@
     const r = reto(), base = r ? { solo: r.solo, sin: r.sin, limite: r.limite, distintos: r.distintos } : {};
     const v = estado.variante ? estado.variante.cambios : {};
     return { ...base, ...Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined)) };
+  }
+  /**
+   * ¿Este objeto puede hacer sonar la campana (o llegar a la meta) en este reto?
+   * Solo la bola de salida del reto (la de la variante, si se juega una) o el
+   * objeto que el propio reto dice (r.toca: tipos de pieza, p. ej. las fichas de
+   * dominó o un engranaje). En el taller libre vale cualquier cosa.
+   */
+  let avisoNoCuenta = -1e9;
+  function cuentaParaObjetivo(inst) {
+    const r = reto(), tipo = inst && inst.p && inst.p.tipo;
+    if (!r) return true;
+    if (tipo === "salida" || tipo === "lanzador") return true;
+    // Engranajes: los pone el alumno; el resto, solo la pieza fija que trae el reto
+    return !!(tipo && r.toca && r.toca.some((t) => (t === "engranaje" ? tipo.startsWith(t) : tipo === t && inst.p.fija)));
   }
   function alcanzarObjetivo(inst, etiqueta) {
     // Antirrebote en tiempo de simulación (no de reloj): no rompe el determinismo

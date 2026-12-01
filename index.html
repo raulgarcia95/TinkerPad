@@ -149,6 +149,17 @@ body.vista-mesa .repo { background: linear-gradient(#eef6f1, #dbeae1); border-ri
 .pt-cap { text-align: center; margin-top: 2vh; }
 .pt-cap h1 { margin: 0; line-height: 0; }
 .pt-logo { width: min(640px, 100%); height: auto; filter: drop-shadow(0 6px 10px rgba(110, 70, 30, .18)); }
+/* Easter egg (sorpresa.js): las bolas del logotipo saltan al tocarlas y el engranaje gira */
+.pt-logo [data-sorpresa], .pt-logo-roda { transform-box: fill-box; transform-origin: center; }
+.pt-logo .pt-saltet { animation: pt-saltet .35s ease-out; }
+@keyframes pt-saltet { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-9px) scale(1.08, .94); } 70% { transform: translateY(0) scale(1.06, .9); } }
+.pt-logo-roda.rodant { animation: pt-gira 1.2s linear infinite; }
+@keyframes pt-gira { to { transform: rotate(360deg); } }
+.pt-sorpresa { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9000; pointer-events: none; }
+.pt-sorpresa-avis { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 9001; pointer-events: none;
+  background: #3b2a1a; color: #fff; font-weight: 800; padding: 10px 20px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.25);
+  animation: pt-avis 12s ease forwards; }
+@keyframes pt-avis { 0% { opacity: 0; transform: translate(-50%, -20px); } 6%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 /* Idioma: botón discreto arriba a la derecha (globo + bandera) con desplegable */
 .portada { position: fixed; display: flex; flex-direction: column; }
 .portada > * { width: 100%; }
@@ -513,6 +524,7 @@ body.vista-mesa .zoom { background: rgba(236, 246, 240, .95); }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="js/retos.js"></script>
 <script src="js/reflexion.js"></script>
+<script src="js/sorpresa.js"></script>
 <script src="js/portada.js"></script>
 <script src="js/fitxa.js"></script>
 <script src="js/guia.js"></script>

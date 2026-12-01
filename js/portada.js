@@ -68,7 +68,7 @@
       <rect x="4" y="18" width="762" height="164" rx="22" fill="#f2dcb3"/><rect x="4" y="18" width="762" height="164" rx="22" fill="url(#lgForats)"/>
       <rect x="4" y="18" width="762" height="164" rx="22" fill="none" stroke="#c99b60" stroke-width="4"/>
       <!-- T -->${listo(22, 34, 84, 19)}${listo(54, 34, 19, 132)}${espiga(63, 43)}${espiga(63, 154)}
-      <!-- i -->${listo(122, 86, 19, 80)}${espiga(131, 154)}<circle cx="131" cy="60" r="13" fill="url(#lgVidre)" stroke="#2a6bb8" stroke-width="1.5"/><path d="M125 58q4-6 11-2" stroke="#e2483d" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- i -->${listo(122, 86, 19, 80)}${espiga(131, 154)}<circle data-sorpresa="canica" cx="131" cy="60" r="13" fill="url(#lgVidre)" stroke="#2a6bb8" stroke-width="1.5"/><path d="M125 58q4-6 11-2" stroke="#e2483d" stroke-width="3" fill="none" stroke-linecap="round"/>
       <!-- n: listones + tubo corrugado en arco -->${listo(157, 86, 19, 80)}${listo(209, 104, 19, 62)}
         <path d="M166 112 A26 26 0 0 1 218 112" fill="none" stroke="#ef8a2a" stroke-width="17" stroke-linecap="round"/>
         <path d="M166 112 A26 26 0 0 1 218 112" fill="none" stroke="#c86a14" stroke-width="17" stroke-dasharray="2 5"/>${espiga(166, 154)}${espiga(218, 154)}
@@ -80,12 +80,12 @@
         <g transform="translate(414 98) rotate(-18)"><rect x="0" y="-9" width="46" height="7" rx="3" fill="url(#lgFusta)" stroke="#9a6a35"/><rect x="0" y="2" width="46" height="7" rx="3" fill="url(#lgFusta)" stroke="#9a6a35"/><circle cx="20" cy="0" r="5" fill="#8a8f98" stroke="#5d626b"/></g>
       <g transform="translate(30 0)">
       <!-- P: listón + engranaje -->${listo(482, 34, 19, 132)}
-        <path d="${engranaje(526, 78, 36, 12)}" fill="url(#lgFusta)" stroke="#9a6a35" stroke-width="1.5"/><circle cx="526" cy="78" r="13" fill="#f2dcb3" stroke="#9a6a35" stroke-width="1.5"/>${espiga(526, 78)}${espiga(491, 154)}
+        <path class="pt-logo-roda" d="${engranaje(526, 78, 36, 12)}" fill="url(#lgFusta)" stroke="#9a6a35" stroke-width="1.5"/><circle cx="526" cy="78" r="13" fill="#f2dcb3" stroke="#9a6a35" stroke-width="1.5"/>${espiga(526, 78)}${espiga(491, 154)}
       <!-- a: bola de corcho + listón -->
-        <circle cx="597" cy="128" r="31" fill="url(#lgSuro)" stroke="#8f6232" stroke-width="1.5"/>
+        <circle data-sorpresa="corcho" cx="597" cy="128" r="31" fill="url(#lgSuro)" stroke="#8f6232" stroke-width="1.5"/>
         <g fill="#8f6232" opacity=".55"><circle cx="587" cy="118" r="2"/><circle cx="604" cy="134" r="2.4"/><circle cx="592" cy="142" r="1.6"/><circle cx="610" cy="116" r="1.7"/></g>${listo(624, 96, 18, 70)}${espiga(633, 154)}
       <!-- d: pelota de goma + listón alto -->
-        <circle cx="684" cy="130" r="29" fill="url(#lgGoma)" stroke="#b8322a" stroke-width="1.5"/>${listo(708, 34, 18, 132)}${espiga(717, 43)}${espiga(717, 154)}
+        <circle data-sorpresa="pelota" cx="684" cy="130" r="29" fill="url(#lgGoma)" stroke="#b8322a" stroke-width="1.5"/>${listo(708, 34, 18, 132)}${espiga(717, 43)}${espiga(717, 154)}
       </g>
     </svg>`;
   }
@@ -287,6 +287,9 @@
   }
 
   function alClic(e) {
+    // Las tres bolas del logotipo esconden un secreto (ver sorpresa.js)
+    const s = e.target.closest && e.target.closest("[data-sorpresa]");
+    if (s && TK.Sorpresa) { TK.Sorpresa.toc(s.dataset.sorpresa, s); return; }
     const b = e.target.closest("button");
     // Tocar fuera del desplegable lo cierra
     if (menuObert && (!b || !b.closest(".pt-idiomes"))) { menuObert = false; pintar(); if (!b) return; }
