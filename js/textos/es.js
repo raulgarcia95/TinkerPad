@@ -512,3 +512,8 @@ Object.assign(TK.TEXTOS.es.ui, {"solucions":"Soluciones"});
 TK.TEXTOS.es.rubrica.avis = "Los saberes, competencias y componentes del pensamiento computacional se basan en el currículo vigente en España y concretado en Cataluña (RD 157/2022 y Decret 175/2022) y en las orientaciones del trabajo «Tinkering a Educació Infantil i Primària». No se reflejan literalmente, sino que han sido seleccionados y adaptados al nivel de los retos de Tinker Pad. Contrastadlos con el currículo de vuestra comunidad o país y con la programación del centro.";
 Object.assign(TK.TEXTOS.es.ui, { sorpresa: "¡Has encontrado la máquina secreta! ¡Toca una y verás cómo salta!" });
 Object.assign(TK.TEXTOS.es.ui, { nomesBola: "Solo cuenta el objeto del reto (la bola de salida, o lo que pida el reto)" });
+Object.assign(TK.TEXTOS.es.dificultats, { oculta: ["Secreto", "El reto oculto"] });
+Object.assign(TK.TEXTOS.es.retos, { maquinaImpossible: { nom: "La máquina imposible", enunciado: "Hazlo todo a la vez: la bola mueve el péndulo, el dominó hace sonar una campana, la bola llega a la meta y los engranajes hacen sonar la otra campana", concepte: "Una gran reacción en cadena con todos los mecanismos",
+  pregunta: ["¿Por qué cuesta tanto que funcione una máquina tan larga?", "Cada paso tiene que funcionar para que funcione el siguiente", "Porque tiene demasiados colores", "Porque las campanas pesan mucho", "En una reacción en cadena, si un paso falla, todos los que vienen después también fallan."],
+  reinventar: ["Con una bola de madera"] } });
+Object.assign(TK.TEXTOS.es.ui, { reteOcult: "¡Enhorabuena! Has encontrado el reto oculto: La máquina imposible", reteOcultBoto: "¡Vamos!" });

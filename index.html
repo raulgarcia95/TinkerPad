@@ -153,6 +153,8 @@ body.vista-mesa .repo { background: linear-gradient(#eef6f1, #dbeae1); border-ri
 .pt-logo [data-sorpresa], .pt-logo-roda { transform-box: fill-box; transform-origin: center; }
 .pt-logo .pt-saltet { animation: pt-saltet .35s ease-out; }
 @keyframes pt-saltet { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-9px) scale(1.08, .94); } 70% { transform: translateY(0) scale(1.06, .9); } }
+.pt-logo .pt-roda { transform-box: fill-box; transform-origin: center; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.pt-ocult h2 { font-size: 1.25rem; line-height: 1.35; margin: .4rem 0 1.1rem; }
 .pt-logo-roda.rodant { animation: pt-gira 1.2s linear infinite; }
 @keyframes pt-gira { to { transform: rotate(360deg); } }
 .pt-sorpresa { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9000; pointer-events: none; }

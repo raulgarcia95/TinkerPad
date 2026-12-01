@@ -512,3 +512,8 @@ Object.assign(TK.TEXTOS.fr.ui, {"solucions":"Solutions"});
 TK.TEXTOS.fr.rubrica.avis = "Les savoirs, compétences et composantes de la pensée informatique s'appuient sur le programme en vigueur en Espagne, précisé en Catalogne (RD 157/2022 et Decret 175/2022), et sur les orientations du travail « Tinkering a Educació Infantil i Primària ». Ils ne sont pas repris mot pour mot : ils ont été sélectionnés et adaptés au niveau des défis de Tinker Pad. Comparez-les avec le programme de votre région ou de votre pays et avec la programmation de votre établissement.";
 Object.assign(TK.TEXTOS.fr.ui, { sorpresa: "Tu as trouvé la machine secrète ! Touches-en une et regarde-la sauter !" });
 Object.assign(TK.TEXTOS.fr.ui, { nomesBola: "Seul l'objet du défi compte (la bille de départ, ou ce que demande le défi)" });
+Object.assign(TK.TEXTOS.fr.dificultats, { oculta: ["Secret", "Le défi caché"] });
+Object.assign(TK.TEXTOS.fr.retos, { maquinaImpossible: { nom: "La machine impossible", enunciado: "Fais tout à la fois : la bille pousse le pendule, les dominos font sonner une cloche, la bille arrive à l'arrivée et les engrenages font sonner l'autre cloche", concepte: "Une grande réaction en chaîne avec tous les mécanismes",
+  pregunta: ["Pourquoi est-ce si difficile de faire marcher une machine aussi longue ?", "Chaque étape doit marcher pour que la suivante marche", "Parce qu'elle a trop de couleurs", "Parce que les cloches sont très lourdes", "Dans une réaction en chaîne, si une étape rate, toutes celles qui suivent ratent aussi."],
+  reinventar: ["Avec une boule en bois"] } });
+Object.assign(TK.TEXTOS.fr.ui, { reteOcult: "Bravo ! Tu as trouvé le défi caché : La machine impossible", reteOcultBoto: "C'est parti !" });

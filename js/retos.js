@@ -331,6 +331,20 @@ TK.RETOS = [
     pista: { liston: 3, engranaje200: 2, espiga: 8 },
     solucion: [...RAMPA("liston", 330, 250, 15), ...RAMPA("liston", 560, 330, 15), ...RAMPA("liston", 760, 440, 15), ...EIX("engranaje200", 430, 650), ...EIX("engranaje200", 590, 650)],
     pregunta: { correcta: 0 }, reinventar: [BOLA("canica")] },
+
+  /* ======================= OCULT =======================
+     El reto secreto: se desbloquea tocando 10 veces el engranaje de la P del
+     logotipo (ver portada.js). No sale en ninguna lista, ficha ni rúbrica.
+     Junta tres máquinas: la bola mueve el péndulo, el péndulo tumba el dominó
+     que hace sonar una campana, la bola acaba en la meta y la manivela, con
+     engranajes, hace sonar la otra campana. Hay que conseguirlo todo. */
+  { id: "maquinaImpossible", toca: ["domino", "engranaje"], dificultat: "oculta", icono: "pendulo", totes: true, ayuda: "ayudaManivela", manivela: true,
+    fijas: [SALIDA("canica"), { tipo: "pendulo", x: 750, y: 170, angulo: 0 }, { tipo: "liston", x: 940, y: 420, angulo: 0 },
+      ...[0, 1, 2, 3, 4].map((k) => ({ tipo: "domino", x: 820 + k * 46, y: 375 })), { tipo: "campana", x: 1070, y: 380 },
+      { tipo: "manivela", x: 310, y: 650 }, { tipo: "campana", x: 690, y: 650 }, { tipo: "meta", x: 900, y: 764 }],
+    pista: { liston: 3, engranaje200: 2, espiga: 7 },
+    solucion: [...RAMPA("liston", 330, 250, 15), ...RAMPA("liston", 585, 335, 15), ...EIX("engranaje200", 430, 650), ...EIX("engranaje200", 590, 650)],
+    pregunta: { correcta: 0, pieza: "pendulo" }, reinventar: [BOLA("madera")] },
 ];
 
 /* Número dentro de su dificultad y título ("Fàcil 3 · Panell") */

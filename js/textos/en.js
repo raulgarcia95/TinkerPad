@@ -512,3 +512,8 @@ Object.assign(TK.TEXTOS.en.ui, {"solucions":"Solutions"});
 TK.TEXTOS.en.rubrica.avis = "The knowledge, competences and computational thinking components are based on the current Spanish curriculum as set out for Catalonia (RD 157/2022 and Decret 175/2022) and on the guidance of the work «Tinkering a Educació Infantil i Primària». They are not quoted literally: they have been selected and adapted to the level of the Tinker Pad challenges. Please check them against the curriculum of your region or country and your school's own planning.";
 Object.assign(TK.TEXTOS.en.ui, { sorpresa: "You found the secret machine! Tap one and watch it jump!" });
 Object.assign(TK.TEXTOS.en.ui, { nomesBola: "Only the challenge's object counts (the starting ball, or whatever the challenge asks for)" });
+Object.assign(TK.TEXTOS.en.dificultats, { oculta: ["Secret", "The hidden challenge"] });
+Object.assign(TK.TEXTOS.en.retos, { maquinaImpossible: { nom: "The impossible machine", enunciado: "Do it all at once: the ball moves the pendulum, the dominoes ring one bell, the ball reaches the finish and the gears ring the other bell", concepte: "A big chain reaction with every mechanism",
+  pregunta: ["Why is it so hard to make such a long machine work?", "Each step has to work for the next one to work", "Because it has too many colours", "Because the bells are very heavy", "In a chain reaction, if one step fails, all the steps after it fail too."],
+  reinventar: ["With a wooden ball"] } });
+Object.assign(TK.TEXTOS.en.ui, { reteOcult: "Well done! You found the hidden challenge: The impossible machine", reteOcultBoto: "Let's go!" });

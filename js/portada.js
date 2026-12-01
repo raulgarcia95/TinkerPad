@@ -80,7 +80,7 @@
         <g transform="translate(414 98) rotate(-18)"><rect x="0" y="-9" width="46" height="7" rx="3" fill="url(#lgFusta)" stroke="#9a6a35"/><rect x="0" y="2" width="46" height="7" rx="3" fill="url(#lgFusta)" stroke="#9a6a35"/><circle cx="20" cy="0" r="5" fill="#8a8f98" stroke="#5d626b"/></g>
       <g transform="translate(30 0)">
       <!-- P: listón + engranaje -->${listo(482, 34, 19, 132)}
-        <path class="pt-logo-roda" d="${engranaje(526, 78, 36, 12)}" fill="url(#lgFusta)" stroke="#9a6a35" stroke-width="1.5"/><circle cx="526" cy="78" r="13" fill="#f2dcb3" stroke="#9a6a35" stroke-width="1.5"/>${espiga(526, 78)}${espiga(491, 154)}
+        <g class="pt-roda" data-roda><path class="pt-logo-roda" d="${engranaje(526, 78, 36, 12)}" fill="url(#lgFusta)" stroke="#9a6a35" stroke-width="1.5"/><circle cx="526" cy="78" r="13" fill="#f2dcb3" stroke="#9a6a35" stroke-width="1.5"/>${espiga(526, 78)}</g>${espiga(491, 154)}
       <!-- a: bola de corcho + listón -->
         <circle data-sorpresa="corcho" cx="597" cy="128" r="31" fill="url(#lgSuro)" stroke="#8f6232" stroke-width="1.5"/>
         <g fill="#8f6232" opacity=".55"><circle cx="587" cy="118" r="2"/><circle cx="604" cy="134" r="2.4"/><circle cx="592" cy="142" r="1.6"/><circle cx="610" cy="116" r="1.7"/></g>${listo(624, 96, 18, 70)}${espiga(633, 154)}
@@ -290,6 +290,8 @@
     // Las tres bolas del logotipo esconden un secreto (ver sorpresa.js)
     const s = e.target.closest && e.target.closest("[data-sorpresa]");
     if (s && TK.Sorpresa) { TK.Sorpresa.toc(s.dataset.sorpresa, s); return; }
+    const roda = e.target.closest && e.target.closest("[data-roda]");
+    if (roda) { tocarRoda(roda); return; }
     const b = e.target.closest("button");
     // Tocar fuera del desplegable lo cierra
     if (menuObert && (!b || !b.closest(".pt-idiomes"))) { menuObert = false; pintar(); if (!b) return; }
@@ -342,6 +344,43 @@
     setTimeout(() => { const c = d.querySelector("[data-esborrar-no]"); if (c) c.focus(); }, 30);
   }
   function tancarDialeg() { document.querySelectorAll(".pt-dialeg-fons").forEach((d) => d.remove()); }
+
+  /* ---------- Reto oculto: 10 toques al engranaje de la P ----------
+     Cada toque gira la rueda un diente (30°). Si se para más de 3 s, vuelve
+     a contar desde cero. Al décimo toque sale el mensaje y se puede jugar
+     «La máquina imposible» (retos.js, dificultat "oculta"). */
+  let toquesRoda = 0, ultimToqueRoda = 0, giroRoda = 0;
+  function tocarRoda(g) {
+    const ara = performance.now();
+    if (ara - ultimToqueRoda > 3000) toquesRoda = 0;
+    ultimToqueRoda = ara;
+    toquesRoda++;
+    giroRoda += 30;
+    g.style.transform = `rotate(${giroRoda}deg)`;
+    TK.audio.activar(); TK.audio.clic();
+    if (toquesRoda >= 10) { toquesRoda = 0; obrirReteOcult(); }
+  }
+  function obrirReteOcult() {
+    const k = TK.RETOS.findIndex((r) => r.dificultat === "oculta");
+    if (k < 0) return;
+    tancarDialeg();
+    TK.audio.fanfarria();
+    const d = document.createElement("div");
+    d.className = "pt-dialeg-fons";
+    d.innerHTML = `<div class="pt-dialeg pt-ocult" role="alertdialog" aria-modal="true" aria-labelledby="pt-ocult-t">
+        <span class="pt-dialeg-icona">${ICONO.estrella}</span>
+        <h2 id="pt-ocult-t">${t("reteOcult")}</h2>
+        <div class="pt-dialeg-botons">
+          <button class="pt-boto petit" data-ocult-no>${t("cancela")}</button>
+          <button class="pt-boto petit" data-ocult-si>${t("reteOcultBoto")}</button>
+        </div></div>`;
+    d.addEventListener("click", (e) => {
+      if (e.target.closest("[data-ocult-si]")) { tancarDialeg(); amagar(); opciones.jugar(k); }
+      else if (e.target.closest("[data-ocult-no]") || e.target === d) tancarDialeg();
+    });
+    document.body.appendChild(d);
+    setTimeout(() => { const c = d.querySelector("[data-ocult-si]"); if (c) c.focus(); }, 30);
+  }
   function amagar() { el.hidden = true; }
 
   TK.Portada = {

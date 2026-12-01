@@ -520,7 +520,7 @@
       // Una pieza que cae porque no tiene espigas no cuenta como objetivo conseguido
       const q = suyo.pieza && suyo.pieza.p, cae = q && q.montaje && !q.montaje.fijo && !(q.montaje.n >= 1);
       if ((yo.etiqueta === "campana" || yo.etiqueta === "meta") && !cae) {
-        if (cuentaParaObjetivo(suyo.pieza)) alcanzarObjetivo(yo.pieza, yo.etiqueta);
+        if (cuentaParaObjetivo(suyo.pieza, otro)) alcanzarObjetivo(yo.pieza, yo.etiqueta);
         else if (!estado.superado && pasosSimulados - avisoNoCuenta > 300) { avisoNoCuenta = pasosSimulados; avisar(TK.t("nomesBola"), "bombilla", 3000); }
       }
       // Pinza-gatillo: se suelta si le cae algo que pese bastante
@@ -538,6 +538,7 @@
   function pasoFisica() {
     pasosSimulados++;
     ctx.mundo.step(eventos);
+    acumularGiros();
     eventos.drainCollisionEvents(alChocar);
     // paso() de cada pieza: gomas (fuerza elástica), polea, manivela…
     for (const rec of estado.piezas) if (rec.inst.paso) rec.inst.paso();
@@ -564,12 +565,36 @@
    * dominó o un engranaje). En el taller libre vale cualquier cosa.
    */
   let avisoNoCuenta = -1e9;
-  function cuentaParaObjetivo(inst) {
+  const GIRO_MIN = 0.4; // rad/s: por debajo, el engranaje se considera quieto
+  // rad: lo que tiene que haber girado la rueda desde el Play. Si la espiga ya tocaba
+  // la campana al empezar, ese toque no cuenta: tiene que separarse y volver a llegar.
+  const VUELTA_MIN = 0.1;
+  // Cuánto ha girado cada cuerpo desde el Play: handle -> { prev, acum } (rad)
+  const giroInicial = new Map();
+  function acumularGiros() {
+    for (const [h, g] of giroInicial) {
+      const rb = ctx.mundo.getRigidBody(h);
+      if (!rb) continue;
+      const a = rb.rotation();
+      let d = a - g.prev;
+      d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; // el ángulo da la vuelta en ±π
+      g.acum += Math.abs(d);
+      g.prev = a;
+    }
+  }
+  const haGirado = (rb) => giroInicial.has(rb.handle) && giroInicial.get(rb.handle).acum > VUELTA_MIN;
+  /** ¿Alguien está girando la manivela? (un engranaje que se mueve por un golpe no cuenta) */
+  const manivelaGirando = () => estado.piezas.some((q) => q.inst && q.inst.manivela && q.inst.girando);
+  function cuentaParaObjetivo(inst, cuerpo) {
     const r = reto(), tipo = inst && inst.p && inst.p.tipo;
     if (!r) return true;
     if (tipo === "salida" || tipo === "lanzador") return true;
-    // Engranajes: los pone el alumno; el resto, solo la pieza fija que trae el reto
-    return !!(tipo && r.toca && r.toca.some((t) => (t === "engranaje" ? tipo.startsWith(t) : tipo === t && inst.p.fija)));
+    // Engranajes: los pone el alumno, y solo cuentan si giran (la manivela los
+    // mueve y la espiga de la rueda da la vuelta hasta la campana); tocarla
+    // quieta, sin girar, no vale. El resto, solo la pieza fija que trae el reto.
+    return !!(tipo && r.toca && r.toca.some((t) => (t === "engranaje"
+      ? tipo.startsWith(t) && !!cuerpo && Math.abs(cuerpo.angvel()) > GIRO_MIN && manivelaGirando() && haGirado(cuerpo)
+      : tipo === t && inst.p.fija)));
   }
   function alcanzarObjetivo(inst, etiqueta) {
     // Antirrebote en tiempo de simulación (no de reloj): no rompe el determinismo
@@ -1701,6 +1726,9 @@
     calcularMontaje();
     ctx.jugando = true;
     reconstruir();
+    // Ángulo de cada cuerpo al empezar (para saber si un engranaje ha dado la vuelta)
+    giroInicial.clear();
+    for (const r of estado.piezas) if (r.inst && r.inst.engranaje) for (const rb of r.inst.cuerpos) if (rb.isDynamic()) giroInicial.set(rb.handle, { prev: rb.rotation(), acum: 0 });
     estado.jugando = true;
     estado.superado = false;
     document.body.classList.add("jugando");
@@ -1801,7 +1829,8 @@
     if (estado.jugando) reiniciar();
     marcarIntentado();
     pintarNiveles();
-    TK.Portada.mostrar(dificultat);
+    // El reto oculto no tiene lista propia: se vuelve a la portada
+    TK.Portada.mostrar(TK.DIFICULTATS.some((d) => d.id === dificultat) ? dificultat : undefined);
   }
 
   /* ================= Interfaz ================= */

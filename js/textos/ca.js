@@ -515,3 +515,8 @@ Object.assign(TK.TEXTOS.ca.ui, {"solucions":"Solucions"});
 TK.TEXTOS.ca.rubrica.avis = "Els sabers, competències i components del pensament computacional es basen en el currículum vigent a Espanya i concretat a Catalunya (RD 157/2022 i Decret 175/2022) i en les orientacions del treball «Tinkering a Educació Infantil i Primària». No es reflecteixen literalment, sinó que han sigut seleccionats i adaptats al nivell dels reptes de Tinker Pad. Contrasteu-los amb el currículum de la vostra comunitat o país i amb la programació del centre.";
 Object.assign(TK.TEXTOS.ca.ui, { sorpresa: "Has trobat la màquina secreta! Toca-ne una i veuràs com salta!" });
 Object.assign(TK.TEXTOS.ca.ui, { nomesBola: "Només compta l'objecte del repte (la bola de sortida, o el que demani el repte)" });
+Object.assign(TK.TEXTOS.ca.dificultats, { oculta: ["Secret", "El repte ocult"] });
+Object.assign(TK.TEXTOS.ca.retos, { maquinaImpossible: { nom: "La màquina impossible", enunciado: "Fes-ho tot alhora: la bola mou el pèndol, el dòmino fa sonar una campana, la bola arriba a la meta i els engranatges fan sonar l'altra campana", concepte: "Una gran reacció en cadena amb tots els mecanismes",
+  pregunta: ["Per què costa tant que funcioni una màquina tan llarga?", "Cada pas ha de funcionar perquè funcioni el següent", "Perquè té massa colors", "Perquè les campanes pesen molt", "En una reacció en cadena, si un pas falla, tots els que vénen després també fallen."],
+  reinventar: ["Amb una bola de fusta"] } });
+Object.assign(TK.TEXTOS.ca.ui, { reteOcult: "Enhorabona! Has trobat el repte ocult: La màquina impossible", reteOcultBoto: "Som-hi!" });

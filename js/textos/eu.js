@@ -512,3 +512,8 @@ Object.assign(TK.TEXTOS.eu.ui, {"solucions":"Soluzioak"});
 TK.TEXTOS.eu.rubrica.avis = "Jakintzak, gaitasunak eta pentsamendu konputazionalaren osagaiak Espainian indarrean dagoen eta Katalunian zehaztutako curriculumean (RD 157/2022 eta Decret 175/2022) eta «Tinkering a Educació Infantil i Primària» lanaren orientabideetan oinarritzen dira. Ez dira hitzez hitz jasotzen; Tinker Paden erronken mailara hautatu eta egokitu dira. Alderatu itzazue zuen erkidegoko edo herrialdeko curriculumarekin eta ikastetxearen programazioarekin.";
 Object.assign(TK.TEXTOS.eu.ui, { sorpresa: "Makina sekretua aurkitu duzu! Ukitu bat eta ikusi nola jauzi egiten duen!" });
 Object.assign(TK.TEXTOS.eu.ui, { nomesBola: "Erronkaren objektuak bakarrik balio du (irteerako bola, edo erronkak eskatzen duena)" });
+Object.assign(TK.TEXTOS.eu.dificultats, { oculta: ["Sekretua", "Erronka ezkutua"] });
+Object.assign(TK.TEXTOS.eu.retos, { maquinaImpossible: { nom: "Makina ezinezkoa", enunciado: "Egin dena batera: bolak pendulua mugitzen du, dominoak kanpai bat jotzen du, bola helmugara iristen da eta engranajeek beste kanpaia jotzen dute", concepte: "Kate-erreakzio handi bat mekanismo guztiekin",
+  pregunta: ["Zergatik da hain zaila hain makina luze batek funtzionatzea?", "Urrats bakoitzak funtzionatu behar du hurrengoak funtziona dezan", "Kolore gehiegi dituelako", "Kanpaiak oso astunak direlako", "Kate-erreakzio batean, urrats batek huts egiten badu, ondorengo guztiek ere huts egiten dute."],
+  reinventar: ["Egurrezko bola batekin"] } });
+Object.assign(TK.TEXTOS.eu.ui, { reteOcult: "Zorionak! Erronka ezkutua aurkitu duzu: Makina ezinezkoa", reteOcultBoto: "Goazen!" });

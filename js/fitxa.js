@@ -748,7 +748,7 @@
   async function documentComplet(miniaturas) {
     const doc = nouDoc();
     const imgLogo = await logo();
-    separador(doc, TK.t("docComplet"), TK.t("docCompletSub", { n: TK.RETOS.length }), COLOR.docent, imgLogo);
+    separador(doc, TK.t("docComplet"), TK.t("docCompletSub", { n: TK.RETOS.filter((r) => TK.DIFICULTATS.some((d) => d.id === r.dificultat)).length }), COLOR.docent, imgLogo);
     for (const d of TK.DIFICULTATS) {
       doc.addPage("a4", "portrait");
       separador(doc, TK.nomDificultat(d.id), TK.t("edat_" + d.id), colorDif[d.id], imgLogo);
