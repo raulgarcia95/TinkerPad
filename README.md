@@ -53,6 +53,12 @@ Todos están comprobados en simulación: sin montar nada no se superan, con la `
 
 En la barra y en la portada: marca verde = superado, naranja = intentado sin superar, sin marca = sin hacer. El progreso empieza de cero cada vez que se abre la app; arriba en la portada, «Borrar el progreso» avisa de que se borrará el de todos los retos y pide confirmarlo.
 
+## Efecto Mariposa
+
+Sección aparte con 15 retos (5 por nivel) y un laboratorio libre: imanes, globos de helio, agujas, cuerdas, poleas, balancines, catapulta, motor y ventilador. Solo cuenta lo que empieza en la bola de salida. Es una página independiente (`papallona.html` y `js/papallona/`) que se abre desde la portada; lo único que la enlaza es la línea de `js/papallona/entrada.js` en `index.html`.
+
+La versión anterior a esta sección está en la etiqueta `v1.0-estable`.
+
 ## Pantalla y tableros
 
 - **Arriba**: casa, sonido, título del reto (al tocarlo se abre el menú de los 10 retos), Pista y los mandos (Play, volver a montar, girar, quitar la pieza elegida y **escoba**: con dos toques quita todo lo puesto y el reto vuelve a empezar). **A los lados del tablero**: las cajas de madera de cada categoría de piezas; al tocar una se abre una bandeja con sus piezas por encima del tablero (que no cambia de tamaño) y se cierra al poner una pieza o al tocar fuera.

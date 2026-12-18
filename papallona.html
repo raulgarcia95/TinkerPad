@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Tinker Pad · Efecte Papallona</title>
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Mòbils: es dibuixa com a mínim a 1000 × 600 px i el navegador ho encongeix (com index.html).
+   Dins de Tinker Pad (iframe) ja ho fa la pàgina principal. */
+(function () {
+  if (window.parent !== window) return;
+  var vp = document.getElementById("vp");
+  function ajustar() {
+    var sw = screen.width || innerWidth, sh = screen.height || innerHeight, w = Math.max(sw, sh), h = Math.min(sw, sh);
+    var k = w > 0 && h > 0 ? Math.max(1, 1000 / w, 600 / h) : 1, e = (1 / k).toFixed(4);
+    vp.content = k > 1.01 ? "width=" + Math.round(w * k) + ", initial-scale=" + e + ", minimum-scale=" + e + ", maximum-scale=" + e + ", user-scalable=no, viewport-fit=cover" : "width=device-width, initial-scale=1, viewport-fit=cover";
+  }
+  ajustar(); addEventListener("load", ajustar); addEventListener("orientationchange", function () { setTimeout(ajustar, 250); });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700&display=swap">
+<link rel="stylesheet" href="js/papallona/estil.css">
+</head>
+<body data-vista="portada">
+<div class="app">
+  <header class="barra">
+    <div class="grupet"><button class="quadre sol" data-portada data-i18n-aria="altres" data-i18n-title="altres"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 11h2.4v8.6h5v-5.4h3.2v5.4h5V11H21z"/></svg></button><button class="quadre" data-so data-i18n-aria="so"></button></div>
+    <div class="targeta" id="targeta"><span class="nivell" id="titol"></span><strong id="enunciat"></strong></div>
+    <div class="grupet"><button class="pastilla" id="btn-pista"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.1.9 1.8v.5h6V16c0-.7.3-1.3.9-1.8A6.5 6.5 0 0 0 12 2.5zM9 18h6v1.2a2.3 2.3 0 0 1-2.3 2.3h-1.4A2.3 2.3 0 0 1 9 19.2z"/></svg><span data-i18n="pista"></span></button><button class="quadre" id="btn-ajuda" data-i18n-aria="ajudaTitol" data-i18n-title="ajudaTitol">?</button></div>
+    <div class="eines" role="toolbar" data-i18n-aria="eines">
+      <button class="gros play" id="btn-play" data-i18n-aria="play" data-i18n-title="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
+      <button class="gros stop" id="btn-stop" hidden data-i18n-aria="stop" data-i18n-title="stop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>
+      <button class="rodona" id="btn-gir-e" data-i18n-aria="giraE" data-i18n-title="giraE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.1-5M5 4.5V9h4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="rodona" id="btn-gir-d" data-i18n-aria="giraD" data-i18n-title="giraD"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4.5V9h-4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="rodona" id="btn-mirall" hidden data-i18n-aria="mirall" data-i18n-title="mirall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M3.5 12h17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="rodona" id="btn-desfes" data-i18n-aria="desfes" data-i18n-title="desfes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4.5 10H14a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="rodona treu" id="btn-treu" data-i18n-aria="treu" data-i18n-title="treu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13h9l1-13M10.3 10.5v5.5M13.7 10.5v5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="rodona treu" id="btn-neteja" data-i18n-aria="neteja" data-i18n-title="neteja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19.5 3.5-7 8M8.5 10.5l5 4.4c-1 3.4-3.6 5.6-8.500 5.600 1-1 1.500-2 1.500-3-1 .3-2 .3-3 0 2.500-1.500 3.500-4 5-7z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </header>
+  <main class="escenari" id="escenari">
+    <canvas id="llenc"></canvas>
+    <nav class="caixes esq" id="caixes-esq" data-i18n-aria="peces"></nav>
+    <nav class="caixes dre" id="caixes-dre" data-i18n-aria="peces"></nav>
+    <div class="safata" id="safata" hidden></div>
+    <p class="avis" id="avis" role="status" hidden></p>
+    <div class="cadena" id="cadena" aria-live="off"></div>
+    <div class="zoom"><button data-zoom="mes" aria-label="+">+</button><button data-zoom="menys" aria-label="−">−</button><button data-zoom="tot" data-i18n-aria="veureTot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </main>
+</div>
+<div class="portada" id="portada"></div>
+<div class="fons" id="victoria" role="dialog" aria-modal="true" hidden></div>
+<div class="fons" id="ajuda" role="dialog" aria-modal="true" hidden></div>
+<p class="carregant" id="carregant">…</p>
+<div class="girat"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 40a22 22 0 0 0 36 12M48 46v7h-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><p data-i18n="giraDispositiu"></p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/base.js"></script>
+<script src="js/idiomes.js"></script>
+<script src="js/papallona/textos.js"></script>
+<script src="js/piezas.js"></script>
+<script src="js/papallona/peces.js"></script>
+<script src="js/papallona/fisica.js"></script>
+<script src="js/papallona/reptes.js"></script>
+<script src="js/papallona/joc.js"></script>
+</body>
+</html>
