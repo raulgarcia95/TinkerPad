@@ -152,12 +152,31 @@
     rebenta: (r) => { audio.toc(9); esclat(r); },
     activat: (r) => afegeixEslavo(r),
     noCompta: () => { if (!E.avisat) { E.avisat = true; avisa(t("noCompta"), 4200); } },
+    tocats: () => avisa(t("tocats"), 6000),
     falta: (l) => avisa(t("falta", { x: l.map((r) => TK.nomPieza(r.tipo)).join(", ") }), 5000),
     superat: () => { audio.fanfarria(); if (E.repte) setTimeout(victoria, 1300); },
   };
   const CARGOLS = ["liston", "canal", "bloque", "cuna", "caja"];
+  // Flecha doble sobre las piezas que se dan la vuelta: se toca ahí mismo
+  const matFletxa = (() => {
+    const c = document.createElement("canvas"); c.width = 192; c.height = 80;
+    const g = c.getContext("2d");
+    g.lineCap = g.lineJoin = "round";
+    for (const [color, gruix] of [["#4a2f17", 26], ["#ffffff", 13]]) { g.strokeStyle = color; g.lineWidth = gruix; g.beginPath(); g.moveTo(24, 40); g.lineTo(168, 40); g.moveTo(48, 18); g.lineTo(24, 40); g.lineTo(48, 62); g.moveTo(144, 18); g.lineTo(168, 40); g.lineTo(144, 62); g.stroke(); }
+    const x = new T.CanvasTexture(c); x.encoding = T.sRGBEncoding;
+    return new T.MeshBasicMaterial({ map: x, transparent: true, depthWrite: false, toneMapped: false });
+  })();
+  const FLETXA = { cotxeIman: 1, cotxeAgulla: 1, catapulta: 30 }; // altura (px) respecto al centro de la pieza
+  const esGirable = (rec) => !rec.bloc && PP.PECES[rec.tipo].gira === "mirall";
+  /** ¿El punto (px del panel) cae en la zona de la flecha? En los coches, toda la madera y las ruedas, bajo el imán. */
+  const aFletxa = (rec, q) => esGirable(rec) && (rec.tipo === "catapulta" ? Math.abs(q.x - rec.x) < 45 && q.y - rec.y > 6 : q.y - rec.y > -11);
   function posaMalla(rec) {
     escena.add(rec.inst.raiz);
+    if (esGirable(rec)) {
+      const f = new T.Mesh(new T.PlaneGeometry(0.58, 0.24), matFletxa);
+      f.position.set(0, -FLETXA[rec.tipo] * S, TK.Z + 0.26); f.renderOrder = 3;
+      rec.inst.raiz.children[0].add(f); rec.inst.fletxa = f;
+    }
     // Tornillos de latón: las piezas de madera van atornilladas al panel
     if (CARGOLS.includes(rec.tipo)) {
       const f = TK.FORATS[rec.tipo];
@@ -170,9 +189,10 @@
     E.recs.forEach(treuMalla);
     if (E.mon) E.mon.alliberar();
     E.mon = PP.crearMon(avisos);
+    E.mon.regles = E.repte;
     const ordre = [...E.recs.filter((r) => r.tipo !== "corda"), ...E.recs.filter((r) => r.tipo === "corda")];
     for (const r of ordre) {
-      ["actiu", "de", "assolit", "premut", "trencada", "petat", "q", "tensio", "inst"].forEach((k) => delete r[k]);
+      ["actiu", "de", "assolit", "premut", "trencada", "petat", "q", "tensio", "perIman", "inst"].forEach((k) => delete r[k]);
       E.mon.afegir(r); posaMalla(r);
     }
   }
@@ -277,7 +297,7 @@
     const dt = Math.min(ara - abans, 50) / 1000; abans = ara;
     if (!document.hidden && E.mon && document.body.dataset.vista === "joc") {
       if (E.jugant) { E.acumulat += dt; while (E.acumulat >= PP.PAS) { E.mon.pas(); E.acumulat -= PP.PAS; } }
-      for (const r of E.recs) if (r.inst) r.inst.sync();
+      for (const r of E.recs) if (r.inst) { r.inst.sync(); if (r.inst.fletxa) r.inst.fletxa.visible = !E.jugant; }
       for (let k = trossos.length - 1; k >= 0; k--) { const g = trossos[k]; g.userData.t += dt; g.children.forEach((m) => { m.userData.v.y -= 9 * dt; m.position.x += m.userData.v.x * dt; m.position.y += m.userData.v.y * dt; m.rotation.z += 8 * dt; }); if (g.userData.t > 1) { escena.remove(g); trossos.splice(k, 1); } }
       halo.visible = !!E.sel && !E.jugant;
       if (halo.visible) { const b = new T.Box3().setFromObject(E.sel.inst.raiz); halo.position.x = (b.min.x + b.max.x) / 2; halo.position.y = (b.min.y + b.max.y) / 2; halo.scale.set(b.max.x - b.min.x + 0.7, b.max.y - b.min.y + 0.7, 1); }
@@ -365,13 +385,12 @@
   function pintaEines() {
     const d = E.sel && PP.PECES[E.sel.tipo];
     $("btn-play").hidden = E.jugant; $("btn-stop").hidden = !E.jugant;
-    $("btn-gir-e").hidden = $("btn-gir-d").hidden = !!(d && d.gira === "mirall");
-    $("btn-mirall").hidden = !(d && d.gira === "mirall");
     $("btn-gir-e").disabled = $("btn-gir-d").disabled = E.jugant || !(d && d.gira === "pas");
     $("btn-treu").disabled = E.jugant || !E.sel;
     $("btn-desfes").disabled = E.jugant || !E.historia.length;
     $("btn-neteja").disabled = E.jugant || !E.recs.some((r) => !r.bloc);
   }
+  /** dir: −1 o 1 gira 15°; 0 da la vuelta a la pieza. */
   function gira(dir) {
     const r = E.sel; if (!r || E.jugant) return;
     const a0 = r.angulo, m0 = r.mirall;
@@ -470,7 +489,7 @@
     if (E.corda) { tocaCorda(p); return; }
     const r = E.jugant ? null : pecaA(p, (14 / escala()) * S + 0.04);
     if (!E.jugant) tria(r);
-    if (r && r.tipo !== "corda") { const q = aPx(p); arr = { id: e.pointerId, rec: r, dx: r.x - q.x, dy: r.y - q.y, antic: { x: r.x, y: r.y, angulo: r.angulo }, copia: copia(), x0: e.clientX, y0: e.clientY }; } else arr = r ? null : { id: e.pointerId, vista: true, x: e.clientX, y: e.clientY };
+    if (r && r.tipo !== "corda") { const q = aPx(p); arr = { id: e.pointerId, rec: r, dx: r.x - q.x, dy: r.y - q.y, fletxa: aFletxa(r, q), antic: { x: r.x, y: r.y, angulo: r.angulo }, copia: copia(), x0: e.clientX, y0: e.clientY }; } else arr = r ? null : { id: e.pointerId, vista: true, x: e.clientX, y: e.clientY };
     llenc.setPointerCapture(e.pointerId);
   });
   window.addEventListener("pointermove", (e) => {
@@ -505,7 +524,7 @@
       }
       return;
     }
-    if (!a.mogut) return;
+    if (!a.mogut) { if (a.fletxa && e.type === "pointerup" && E.sel === a.rec) gira(0); return; }
     if (a.nova && (foraLlenc(e) || e.type === "pointercancel")) { treuMalla(a.rec); E.mon.treure(a.rec); E.recs.splice(E.recs.indexOf(a.rec), 1); tria(null); canviat(); return; }
     if (!a.nova && foraLlenc(e) && document.elementFromPoint(e.clientX, e.clientY)?.closest(".caixes")) { Object.assign(a.rec, a.antic); actualitza(a.rec); treu(a.rec); return; } // devolverla a las cajas
     if (deixa(a.rec, a.nova, a.antic)) E.historia.push(a.copia);
@@ -514,12 +533,6 @@
   window.addEventListener("pointerup", amunt);
   window.addEventListener("pointercancel", amunt);
   llenc.addEventListener("wheel", (e) => { e.preventDefault(); fesZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); }, { passive: false });
-  window.addEventListener("keydown", (e) => {
-    if (document.body.dataset.vista !== "joc") return;
-    if (e.key === "Escape") { tancaCorda(); tancaCaixa(); tria(null); } else if (e.key === "Delete" || e.key === "Backspace") treu(E.sel);
-    else if (e.key === "r" || e.key === "R") gira(E.sel && PP.PECES[E.sel.tipo].gira === "mirall" ? 0 : 1);
-    else if ((e.ctrlKey || e.metaKey) && e.key === "z") desfes();
-  });
 
   /* ================= Avisos, ayuda y final ================= */
   let rellotge = 0;
@@ -575,7 +588,7 @@
     else if (d.repeteix !== undefined) atura();
     else if (d.surt !== undefined) surt();
     else if (d.tanca !== undefined) $("ajuda").hidden = true;
-    else if (d.zoom) { if (d.zoom === "tot") { vista.zoom = 1; vista.x = vista.y = 0; enquadra(); } else fesZoom(d.zoom === "mes" ? 1.35 : 1 / 1.35); } else ({ "btn-play": juga, "btn-stop": atura, "btn-gir-e": () => gira(-1), "btn-gir-d": () => gira(1), "btn-mirall": () => gira(0), "btn-treu": () => treu(E.sel), "btn-desfes": desfes, "btn-pista": donaPista, "btn-ajuda": ajuda, "btn-neteja": neteja })[b.id]?.();
+    else if (d.zoom) { if (d.zoom === "tot") { vista.zoom = 1; vista.x = vista.y = 0; enquadra(); } else fesZoom(d.zoom === "mes" ? 1.35 : 1 / 1.35); } else ({ "btn-play": juga, "btn-stop": atura, "btn-gir-e": () => gira(-1), "btn-gir-d": () => gira(1), "btn-treu": () => treu(E.sel), "btn-desfes": desfes, "btn-pista": donaPista, "btn-ajuda": ajuda, "btn-neteja": neteja })[b.id]?.();
   });
   let confirma = 0;
   function neteja() {
@@ -594,11 +607,11 @@
     const solapes = [...recs, ...meus].filter((r) => r.tipo !== "corda").map((r) => [r, mon.solapa(r)]).filter(([, o]) => o).map(([r, o]) => `${r.tipo}@${Math.round(r.x)},${Math.round(r.y)}×${o.tipo || "marc"}`);
     // Mundo nuevo, igual que al pulsar Play
     const tots = [...recs, ...meus]; mon.alliberar(); tots.forEach((r) => delete r.inst);
-    const m2 = PP.crearMon({});
+    const m2 = PP.crearMon({}); m2.regles = repte;
     [...tots.filter((r) => r.tipo !== "corda"), ...tots.filter((r) => r.tipo === "corda")].forEach((r) => m2.afegir(r));
     let pas = -1; const posicions = [];
     for (let i = 0; i < max; i++) { m2.pas(); if (extra && extra.cada && i % extra.cada === 0) posicions.push(extra.mira(m2, i)); if (m2.superat) { pas = i; break; } }
-    const out = { pas, solapes, cadena: m2.cadena.map((r) => r.id || r.tipo), assolits: m2.recs.filter((r) => r.fi && r.assolit).map((r) => r.id || r.tipo), falta: m2.pendents().map((r) => r.id || r.tipo), posicions };
+    const out = { pas, solapes, cadena: m2.cadena.map((r) => r.id || r.tipo), assolits: m2.recs.filter((r) => r.fi && r.assolit).map((r) => r.id || r.tipo), falta: m2.pendents().map((r) => r.id || r.tipo), posicions, tocats: !!m2.tocats };
     m2.alliberar(); TK.W = W; TK.H = H;
     return out;
   };

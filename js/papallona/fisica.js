@@ -174,7 +174,7 @@
       }
     }
     /** Dos piezas que se atraen o repelen: la activa arrastra a la otra en la cadena. */
-    function enllaca(x, y) { if (x.actiu && !y.actiu && mou(x)) activa(y, x); else if (y.actiu && !x.actiu && mou(y)) activa(x, y); }
+    function enllaca(x, y) { if (!x.actiu) [x, y] = [y, x]; if (x.actiu && !y.actiu && mou(x)) { y.perIman = true; activa(y, x); } }
 
     /* ---------- Engranajes y viento ---------- */
     let grups = null;
@@ -333,11 +333,37 @@
       }
     }
     /** Piezas obligatorias que aún no han hecho su papel (un globo, hasta que se pincha). */
-    mon.pendents = () => mon.recs.filter((r) => r.cal && !(r.tipo === "globus" ? r.petat : r.actiu));
+    mon.pendents = () => [...mon.recs.filter((r) => r.cal && !(r.tipo === "globus" ? r.petat : r.actiu)), ...sensePaper()];
+    /**
+     * Lo que pide el enunciado (mon.regles.exigeix): tipos de pieza por los que tiene
+     * que pasar la cadena hasta un objetivo. "iman" = un empujón magnético, sin contacto.
+     */
+    function sensePaper() {
+      const falten = [...((mon.regles && mon.regles.exigeix) || [])];
+      for (const fi of mon.recs) if (fi.fi && fi.assolit) {
+        const vistos = new Set();
+        for (let r = fi; r && !vistos.has(r); r = r.de) {
+          vistos.add(r);
+          for (const x of [r.tipo, r.perIman && "iman"]) { const k = falten.indexOf(x); if (x && k >= 0) falten.splice(k, 1); }
+        }
+      }
+      for (const x of (mon.regles && mon.regles.participa) || []) if (!mon.recs.some((r) => r.tipo === x && r.actiu)) falten.push(x);
+      return falten.map((tipo) => ({ tipo }));
+    }
+    /** Retos en que los coches se empujan sin contacto (mon.regles.senseTocar): si se tocan, ya no vale. */
+    function vigilaCotxes() {
+      if (!mon.regles || !mon.regles.senseTocar || mon.tocats || mon.superat) return;
+      const c = mon.recs.filter((r) => r.tipo === "cotxeIman");
+      for (let a = 0; a < c.length; a++) for (let b = a + 1; b < c.length; b++) for (const x of solids(c[a])) for (const y of solids(c[b])) {
+        const k = x.contactCollider(y, 0);
+        if (k && k.distance <= 0.002) { mon.tocats = true; avisa("tocats"); return; }
+      }
+    }
     function comprova() {
       if (mon.superat) return;
       const fis = mon.recs.filter((r) => r.fi);
       if (!fis.length || !fis.every((r) => r.assolit)) return;
+      if (mon.tocats) { if (!mon.avisatCal) { mon.avisatCal = true; avisa("tocats"); } return; }
       const falten = mon.pendents();
       if (falten.length) { if (!mon.avisatCal) { mon.avisatCal = true; avisa("falta", falten); } return; }
       mon.superat = true;
@@ -357,6 +383,7 @@
       imants();
       cordes();
       propaga();
+      vigilaCotxes();
       comprova();
       ctx.mundo.forEachRigidBody((rb) => {
         if (!rb.isDynamic()) return;

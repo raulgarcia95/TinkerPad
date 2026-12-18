@@ -11,6 +11,9 @@
      cordes    [{a: [id, enganche], b: [id, enganche], vies: [ids de poleas]}]
      safata    piezas que se dan {tipo: cantidad}; sin safata, todas sin límite
      solucio   una solución comprobada {peces, cordes}
+     senseTocar  true: los coches con imán no pueden tocarse
+     exigeix     tipos de pieza por los que tiene que pasar la cadena ("iman" = empujón magnético)
+     participa   tipos de pieza que tienen que activarse, aunque no sean el único camino
 
    Comprobado con PP.prova: con la solución se supera; sin montar nada, no;
    quitando cualquier pieza de la solución, tampoco; y dejando caer piezas
@@ -46,7 +49,7 @@
       peces: [{ tipo: "salida", x: 130, y: 190, bola: "canica" }, { tipo: "liston", x: 330, y: 290 }, { tipo: "liston", x: 570, y: 290 },
         ...fila(2, 330, 246), ...fila(3, 560, 246).map((q, k) => ({ ...q, id: "d" + k, cal: true })), { tipo: "llum", x: 740, y: 288, fi: true }],
       solucio: { peces: fila(3, 422, 246) } },
-    { id: "cotxesImant", nivell: "facil", ...PETIT, safata: { cotxeIman: 1 },
+    { id: "cotxesImant", nivell: "facil", senseTocar: true, exigeix: ["iman"], ...PETIT, safata: { cotxeIman: 1 },
       peces: [{ tipo: "salida", x: 130, y: 90, bola: "bolaAcer" }, { tipo: "canal", x: 270, y: 190, g: 30 }, { tipo: "liston", x: 480, y: 290 }, { tipo: "liston", x: 720, y: 290 },
         { tipo: "cotxeIman", x: 440, y: 250, id: "a", cal: true }, { tipo: "pelota", x: 746, y: 250, id: "p" }, { tipo: "meta", x: 920, y: 560, fi: true, amb: "pelota" }],
       solucio: { peces: [{ tipo: "cotxeIman", x: 640, y: 250, mirall: true }] } },
@@ -55,7 +58,7 @@
         { tipo: "liston", x: 750, y: 190 }, { tipo: "globus", x: 750, y: 228, id: "g", cal: true, aire: true, color: 0 }, { tipo: "cistella", x: 750, y: 420, id: "c", aire: true }, { tipo: "corcho", x: 750, y: 415 }, { tipo: "llum", x: 750, y: 580, fi: true }],
       cordes: [{ a: ["g", 0], b: ["c", 0] }],
       solucio: { peces: [{ tipo: "cotxeAgulla", x: 540, y: 254 }] } },
-    { id: "ventilador", nivell: "facil", ...PETIT, safata: { ventilador: 1 },
+    { id: "ventilador", nivell: "facil", exigeix: ["ventilador"], ...PETIT, safata: { ventilador: 1 },
       peces: [{ tipo: "salida", x: 130, y: 130, bola: "canica" }, { tipo: "motor", x: 350, y: 330, cal: true }, { tipo: "liston", x: 680, y: 380 }, { tipo: "pelota", x: 600, y: 340 }, { tipo: "meta", x: 900, y: 560, fi: true, amb: "pelota" }],
       solucio: { peces: [{ tipo: "ventilador", x: 430, y: 330 }] } },
     { id: "bandera", nivell: "facil", ...PETIT, safata: { politja: 1, corda: 1 },
@@ -63,30 +66,30 @@
       solucio: { peces: [{ tipo: "politja", x: 674, y: 50, id: "p2" }], cordes: [{ a: ["c", 0], b: ["b", 0], vies: ["p1", "p2"] }] } },
 
     /* ---------- MEDIO ---------- */
-    { id: "catapulta", nivell: "mitja", safata: { liston: 1, catapulta: 1, pelota: 1 },
+    { id: "catapulta", nivell: "mitja", exigeix: ["catapulta"], safata: { liston: 1, catapulta: 1, pelota: 1 },
       peces: [{ tipo: "salida", x: 130, y: 90, bola: "bolaAcer" }, { tipo: "liston", x: 330, y: 170 }, { tipo: "liston", x: 925, y: 660, g: 22 }, { tipo: "liston", x: 1236, y: 660, g: -22 },
         { tipo: "meta", x: 1080, y: 754, fi: true, amb: "pelota" }],
       solucio: { peces: [{ tipo: "liston", x: 570, y: 170 }, { tipo: "catapulta", x: 780, y: 560 }, { tipo: "pelota", x: 650, y: 540 }] } },
-    { id: "senseTocar", nivell: "mitja", safata: { canal: 1, cotxeIman: 1, domino: 2 },
+    { id: "senseTocar", nivell: "mitja", senseTocar: true, exigeix: ["iman"], safata: { canal: 1, cotxeIman: 1, domino: 2 },
       peces: [{ tipo: "salida", x: 130, y: 190, bola: "bolaAcer" }, { tipo: "liston", x: 480, y: 390 }, { tipo: "liston", x: 720, y: 390 }, { tipo: "liston", x: 960, y: 390 },
         { tipo: "cotxeIman", x: 440, y: 350, id: "a", cal: true }, ...fila(6, 812, 346).map((q, k) => ({ ...q, id: "d" + k, cal: true })), { tipo: "llum", x: 1130, y: 388, fi: true }],
       solucio: { peces: [{ tipo: "canal", x: 270, y: 290, g: 30 }, { tipo: "cotxeIman", x: 640, y: 350, mirall: true }, ...fila(2, 720, 346)] } },
-    { id: "ventAgulla", nivell: "mitja", safata: { engranaje100: 2, ventilador: 1 },
+    { id: "ventAgulla", nivell: "mitja", exigeix: ["ventilador"], safata: { engranaje100: 2, ventilador: 1 },
       peces: [{ tipo: "salida", x: 130, y: 130, bola: "canica" }, { tipo: "motor", x: 350, y: 330, cal: true }, { tipo: "liston", x: 800, y: 290 }, { tipo: "liston", x: 1040, y: 290 },
         { tipo: "globus", x: 770, y: 328, id: "g", cal: true, aire: true, color: 1 }, { tipo: "agulla", x: 1110, y: 330, g: -90 }, { tipo: "cistella", x: 770, y: 520, id: "c", aire: true }, { tipo: "corcho", x: 770, y: 515 }, { tipo: "llum", x: 1040, y: 760, fi: true }],
       cordes: [{ a: ["g", 0], b: ["c", 0] }],
       solucio: { peces: [{ tipo: "engranaje100", x: 430, y: 330 }, { tipo: "engranaje100", x: 510, y: 330 }, { tipo: "ventilador", x: 590, y: 330 }] } },
-    { id: "ascensor", nivell: "mitja", safata: { politja: 1, corda: 1, ventilador: 1 },
+    { id: "ascensor", nivell: "mitja", exigeix: ["cistella", "ventilador"], safata: { politja: 1, corda: 1, ventilador: 1 },
       peces: [{ tipo: "salida", x: 330, y: 130, bola: "bolaAcer" }, { tipo: "politja", x: 480, y: 50, id: "p1" }, { tipo: "cistella", x: 506, y: 260, id: "c", aire: true }, { tipo: "cistella", x: 154, y: 760, id: "k" }, { tipo: "canica", x: 154, y: 770 },
         { tipo: "motor", x: 590, y: 530, cal: true }, { tipo: "liston", x: 920, y: 570 }, { tipo: "pelota", x: 840, y: 530 }, { tipo: "meta", x: 1150, y: 750, fi: true, amb: "pelota" }],
       solucio: { peces: [{ tipo: "politja", x: 180, y: 50, id: "p2" }, { tipo: "ventilador", x: 670, y: 530 }], cordes: [{ a: ["c", 0], b: ["k", 0], vies: ["p1", "p2"] }] } },
-    { id: "pendol", nivell: "mitja", safata: { pendulo: 1, politja: 2, corda: 1 },
+    { id: "pendol", nivell: "mitja", participa: ["pendulo"], safata: { pendulo: 1, politja: 2, corda: 1 },
       peces: [{ tipo: "salida", x: 130, y: 90, bola: "bolaAcer" }, { tipo: "canal", x: 300, y: 185, g: 30 }, { tipo: "liston", x: 650, y: 300 }, { tipo: "pelota", x: 556, y: 260 },
         { tipo: "bloque", x: 900, y: 330, g: 90 }, { tipo: "cistella", x: 836, y: 420, id: "c", aire: true, cal: true }, { tipo: "bandera", x: 1200, y: 700, id: "b", fi: true }],
       solucio: { peces: [{ tipo: "pendulo", x: 480, y: 100 }, { tipo: "politja", x: 862, y: 50, id: "p1" }, { tipo: "politja", x: 1174, y: 50, id: "p2" }], cordes: [{ a: ["c", 0], b: ["b", 0], vies: ["p1", "p2"] }] } },
 
     /* ---------- DIFÍCIL: todas las piezas a la vista ---------- */
-    { id: "granSalt", nivell: "dificil",
+    { id: "granSalt", nivell: "dificil", exigeix: ["catapulta", "ventilador"],
       peces: [{ tipo: "salida", x: 130, y: 90, bola: "bolaAcer" }, { tipo: "liston", x: 330, y: 170 }, { tipo: "bloque", x: 716, y: 612, g: 22 }, { tipo: "liston", x: 996, y: 600, g: -22 },
         { tipo: "motor", x: 930, y: 710, cal: true }, { tipo: "bloque", x: 1170, y: 765 }, { tipo: "corcho", x: 1120, y: 720 }, { tipo: "campana", x: 1205, y: 706, fi: true, amb: "corcho" }],
       solucio: { peces: [{ tipo: "catapulta", x: 530, y: 500 }, { tipo: "pelota", x: 400, y: 480 }, { tipo: "ventilador", x: 1010, y: 710 }] } },
@@ -94,13 +97,13 @@
       peces: [{ tipo: "salida", x: 130, y: 130, bola: "bolaAcer" }, { tipo: "politja", x: 332, y: 50, id: "p1" }, { tipo: "cistella", x: 306, y: 260, id: "c", aire: true }, { tipo: "motor", x: 396, y: 525, cal: true },
         { tipo: "liston", x: 740, y: 570 }, { tipo: "meta", x: 970, y: 750, fi: true, amb: "pelota" }, { tipo: "bandera", x: 1266, y: 700, id: "b", fi: true }],
       solucio: { peces: [{ tipo: "politja", x: 1240, y: 50, id: "p2" }, { tipo: "ventilador", x: 476, y: 525 }, { tipo: "pelota", x: 660, y: 530 }], cordes: [{ a: ["c", 0], b: ["b", 0], vies: ["p1", "p2"] }] } },
-    { id: "imantGlobus", nivell: "dificil",
+    { id: "imantGlobus", nivell: "dificil", senseTocar: true, exigeix: ["iman"],
       peces: [{ tipo: "salida", x: 100, y: 90, bola: "bolaAcer" }, { tipo: "canal", x: 240, y: 190, g: 30 }, { tipo: "liston", x: 450, y: 290 }, { tipo: "liston", x: 690, y: 290 }, { tipo: "cotxeIman", x: 410, y: 250, id: "a", cal: true },
         { tipo: "liston", x: 865, y: 190 }, { tipo: "globus", x: 865, y: 227, id: "g", cal: true, aire: true, color: 3 }, { tipo: "cistella", x: 865, y: 420, id: "c", aire: true }, { tipo: "corcho", x: 865, y: 415 },
         { tipo: "motor", x: 955, y: 690, cal: true }, { tipo: "bloque", x: 1190, y: 745 }, { tipo: "pelota", x: 1138, y: 700 }, { tipo: "campana", x: 1205, y: 686, fi: true, amb: "pelota" }],
       cordes: [{ a: ["g", 0], b: ["c", 0] }],
       solucio: { peces: [{ tipo: "cotxeIman", x: 600, y: 250, mirall: true }, { tipo: "cotxeAgulla", x: 740, y: 250 }, { tipo: "ventilador", x: 1035, y: 690 }] } },
-    { id: "dobleVent", nivell: "dificil",
+    { id: "dobleVent", nivell: "dificil", exigeix: ["ventilador", "ventilador"],
       peces: [{ tipo: "salida", x: 130, y: 130, bola: "canica" }, { tipo: "motor", x: 350, y: 330, cal: true }, { tipo: "liston", x: 800, y: 380 }, { tipo: "pelota", x: 730, y: 340, id: "p" },
         { tipo: "motor", x: 1090, y: 550, id: "m2", cal: true }, { tipo: "liston", x: 870, y: 675 }, { tipo: "corcho", x: 930, y: 640 }, { tipo: "meta", x: 685, y: 754, fi: true, amb: "corcho" }],
       solucio: { peces: [{ tipo: "engranaje100", x: 430, y: 330 }, { tipo: "engranaje100", x: 510, y: 330 }, { tipo: "ventilador", x: 590, y: 330 }, { tipo: "ventilador", x: 1090, y: 630, g: 180 }] } },
