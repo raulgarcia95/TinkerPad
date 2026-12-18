@@ -8,6 +8,9 @@
                  siempre se acerca. La fuerza cae muy deprisa con la distancia
      viento      chorro de aire que pierde fuerza al alejarse y que las
                  piezas fijas tapan
+     fuego y agua la llama quema cuerdas, derrite hielo y revienta globos; el
+                 viento y el agua la apagan. El agua se guarda en los cubos y pesa
+     tijeras     al cerrarse cortan la cuerda que tengan entre las hojas
      engranajes  el motor arrastra las ruedas que engranan; dos ruedas
                  seguidas giran en sentidos contrarios
 
@@ -87,9 +90,15 @@
       rec.inst = PP.PECES[rec.tipo].crear(rec, ctx);
       if (rec.tipo === "corda") { rec.inst.dibuixa = () => dibuixaCorda(rec); rec.inst.dibuixa(); }
       if (!mon.recs.includes(rec)) mon.recs.push(rec);
+      if (rec.inst.gel) {
+        // El agua es otro eslabón de la cadena: sus cuerpos son las gotas
+        if (!rec.aigua) rec.aigua = { tipo: "aigua", x: rec.x, y: rec.y };
+        rec.aigua.inst = rec.inst.instAigua = { p: rec.aigua, cuerpos: rec.inst.cosAigua, quitar() {}, sync() {} };
+        if (!mon.recs.includes(rec.aigua)) mon.recs.push(rec.aigua);
+      }
       return rec;
     };
-    mon.treure = (rec) => { if (rec.inst) rec.inst.quitar(); rec.inst = null; const k = mon.recs.indexOf(rec); if (k >= 0) mon.recs.splice(k, 1); };
+    mon.treure = (rec) => { if (rec.aigua) { mon.recs.splice(mon.recs.indexOf(rec.aigua), 1); rec.aigua = null; } if (rec.inst) rec.inst.quitar(); rec.inst = null; const k = mon.recs.indexOf(rec); if (k >= 0) mon.recs.splice(k, 1); };
     mon.alliberar = () => { cua.free(); ctx.mundo.free(); };
 
     /* ---------- Cuerdas ---------- */
@@ -102,7 +111,8 @@
     }
     mon.actualitzaCorda = actualitzaCorda;
     function dibuixaCorda(c) {
-      c.inst.raiz.visible = !c.trencada;
+      c.inst.raiz.visible = !c.trencada || !!c.cues;
+      if (c.cues && c.a.rec.inst && c.b.rec.inst) { c.inst.cues([[PP.puntAncora(c.a.rec, c.a.k), c.cues[0]], [PP.puntAncora(c.b.rec, c.b.k), c.cues[1]]]); return; }
       if (c.trencada || !c.a.rec.inst || !c.b.rec.inst) return;
       const q = cami(c);
       c.inst.traca(q.punts, c.llarg - q.llarg);
@@ -213,6 +223,14 @@
         if (!f.inst.ventilador || Math.abs(f.inst.bufa) < 0.8) continue;
         const s = Math.sign(f.inst.bufa), d = { x: f.inst.dir.x * s, y: f.inst.dir.y * s }, v0 = (PP.VENT.v * Math.abs(f.inst.bufa)) / PP.MOTOR;
         const o = s > 0 ? f.inst.boca : { x: TK.X(f.x) + d.x * 0.48, y: TK.Y(f.y) + d.y * 0.48 }, abast = PP.VENT.abast * S;
+        // Las llamas que están en el chorro se apagan
+        for (const m of mon.recs) if (m.inst.encesa) {
+          const t = m.inst.flama(), e = resta(t, o), al = punt(e, d), D = norma(e);
+          if (al < 0 || al > abast * 0.85 || Math.abs(e.x * d.y - e.y * d.x) > 0.42 + 0.16 * al) continue;
+          const tapa = ctx.mundo.castRay(new R.Ray(o, { x: e.x / D, y: e.y / D }), D, true, R.QueryFilterFlags.EXCLUDE_DYNAMIC | R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, undefined, f.inst.cuerpos[0]);
+          if (tapa && (tapa.timeOfImpact ?? tapa.toi) < D - 0.36) continue;
+          m.inst.encesa = false; avisa("apaga", m);
+        }
         for (const m of mon.recs) {
           const vela = m.inst.vela;
           if (!vela || m.inst.rebentat) continue;
@@ -232,6 +250,68 @@
       }
     }
 
+    /* ---------- Fuego, hielo, agua y tijeras ---------- */
+    const aProp = (p, a, b) => { const d = resta(b, a), k = Math.max(0, Math.min(1, punt(resta(p, a), d) / (punt(d, d) || 1))); return norma(resta(p, { x: a.x + d.x * k, y: a.y + d.y * k })); };
+    const creua = (a, b, c, d) => { const g = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); return g(a, b, c) * g(a, b, d) <= 0 && g(c, d, a) * g(c, d, b) <= 0; };
+    /** Corta una cuerda: lo que sostenía queda suelto. */
+    function talla(c, eina, P) {
+      if (c.trencada) return;
+      const PA = PP.puntAncora(c.a.rec, c.a.k), PB = PP.puntAncora(c.b.rec, c.b.k);
+      c.trencada = true;
+      c.cues = [Math.min(0.5, norma(resta(P, PA))), Math.min(0.5, norma(resta(P, PB)))];
+      if (eina.actiu || c.actiu) {
+        activa(eina, c); activa(c, eina);
+        for (const r of [c.a.rec, c.b.rec]) if (r.inst.cuerpos.some((x) => x.isDynamic())) activa(r, c);
+      }
+      avisa("talla", c, eina);
+    }
+    function foc() {
+      const cordes = mon.recs.filter((c) => c.tipo === "corda" && !c.trencada), gels = mon.recs.filter((r) => r.inst.gel), galledes = mon.recs.filter((r) => r.inst.aigua);
+      for (const f of mon.recs) {
+        if (!f.inst.encesa) continue;
+        const P = f.inst.flama();
+        for (const g of gels) if (g.inst.gotes.some((q) => norma(resta(q.rb.translation(), P)) < 0.13)) f.inst.encesa = false;
+        if (!f.inst.encesa) { avisa("apaga", f); continue; }
+        for (const c of cordes) {
+          if (c.trencada || !c.q) continue;
+          const q = c.q.punts; let d = 9;
+          for (let k = 1; k < q.length; k++) d = Math.min(d, aProp(P, q[k - 1], q[k]));
+          if (d < 0.17 && (c.calor = (c.calor || 0) + PAS) > 0.5) talla(c, f, P);
+        }
+        for (const m of mon.recs) {
+          if (m === f || !m.inst) continue;
+          if (m.inst.globus && !m.inst.rebentat) { const q = m.inst.cuerpos[0].collider(0).projectPoint(P, true); if (q && (q.isInside || norma(resta(q.point, P)) < 0.1)) rebenta(m, f); }
+          if (m.inst.encesa === false && m.inst.flama && !m.inst.mullada && norma(resta(m.inst.flama(), P)) < 0.3) { m.inst.encesa = true; if (f.actiu) activa(m, f); else if (m.actiu) activa(f, m); avisa("encen", m); }
+          if (m.inst.gel && !m.inst.fos) {
+            const q = m.inst.cuerpos[0].collider(0).projectPoint(P, true);
+            if (!q || (!q.isInside && norma(resta(q.point, P)) > 0.38)) continue;
+            if (f.actiu) activa(m, f); else if (m.actiu) activa(f, m);
+            m.inst.escalfa(PAS, P);
+          }
+        }
+      }
+      for (const g of gels) {
+        if (g.actiu && g.inst.gotes.length) activa(g.aigua, g);
+        for (const q of [...g.inst.gotes]) {
+          const t = q.rb.translation(); q.t += PAS;
+          const b = galledes.find((r) => { const c = r.inst.cuerpos[0], o = c.translation(), w = -c.rotation(), dx = t.x - o.x, dy = t.y - o.y, x = dx * Math.cos(w) - dy * Math.sin(w), y = dx * Math.sin(w) + dy * Math.cos(w); return Math.abs(x) < 0.32 && y > -0.24 && y < 0.16; });
+          if (b) { b.inst.aigua(g.inst.massaGota); if (g.aigua.actiu) activa(b, g.aigua); avisa("gota"); }
+          if (b || q.t > 12) g.inst.treuGota(q);
+        }
+      }
+      for (const s of mon.recs) {
+        if (!s.inst.tisores) continue;
+        const o = s.inst.obertura();
+        if (o > 0.6) s.inst.armada = true;
+        else if (o < 0.15 && s.inst.armada) {
+          s.inst.armada = false;
+          const [a, b] = s.inst.tall(); let n = 0;
+          for (const c of cordes) if (!c.trencada && c.q) for (let k = 1; k < c.q.punts.length; k++) if (creua(a, b, c.q.punts[k - 1], c.q.punts[k])) { talla(c, s, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }); n++; break; }
+          if (!n) avisa("tancades", s);
+        }
+      }
+    }
+
     /* ---------- Cadena causal ---------- */
     function mou(rec) {
       return rec.inst.cuerpos.some((rb) => { if (!rb.isDynamic()) return false; const v = rb.linvel(); return Math.hypot(v.x, v.y) > 0.2 || Math.abs(rb.angvel()) > 0.3; });
@@ -244,8 +324,9 @@
       avisa("activat", rec, de);
     }
     function propaga() {
+      // El agua solo cuenta cuando llena un cubo (foc): que una gota salpique algo no lo mueve
       for (const r of mon.recs) {
-        if (r.actiu || r.tipo === "corda" || !r.inst.cuerpos.some((rb) => rb.isDynamic())) continue;
+        if (r.actiu || r.tipo === "corda" || r.tipo === "aigua" || !r.inst.cuerpos.some((rb) => rb.isDynamic())) continue;
         for (const rb of r.inst.cuerpos) {
           if (!rb.isDynamic() || r.actiu) continue;
           for (let k = 0; k < rb.numColliders() && !r.actiu; k++) {
@@ -253,7 +334,7 @@
             ctx.mundo.contactPairsWith(col, (altre) => {
               if (r.actiu) return;
               const info = ctx.mapa.get(altre.handle), q = info && info.pieza && info.pieza.p;
-              if (!q || q === r || !q.actiu || !altre.parent().isDynamic() || !mou(q)) return;
+              if (!q || q === r || !q.actiu || q.tipo === "aigua" || !altre.parent().isDynamic() || !mou(q)) return;
               let toca = false;
               ctx.mundo.contactPair(col, altre, (m) => { if (m.numContacts() > 0) toca = true; });
               if (toca) activa(r, q);
@@ -382,6 +463,7 @@
       vent();
       imants();
       cordes();
+      foc();
       propaga();
       vigilaCotxes();
       comprova();

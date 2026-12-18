@@ -10,6 +10,7 @@
      graella        paso de la rejilla al colocarla (px)
      cau            true = es un objeto suelto: al soltarlo se posa en lo que tenga debajo
      ganxos         puntos (px locales) donde se puede atar una cuerda
+     alterna        true = al tocarla cambia de estado (p.alt): tijeras cerradas, vela apagada
 
    Además de cuerpos y malla, una instancia puede llevar:
      pols()         polos magnéticos {x, y, q, rb} (q = +1 norte, −1 sur)
@@ -17,6 +18,10 @@
      vela           superficie frente al viento {rb, k}
      engranaje      {rb, r, x, y}: rueda dentada que engrana
      boto           sensor de un pulsador; premer() lo activa
+     flama()        punta de la llama (si i.encesa): quema cuerdas, derrite hielo y revienta globos
+     gel            bloque de hielo: escalfa(dt, llama) lo derrite y suelta gotas (i.gotes)
+     aigua(massa)   recipiente que guarda el agua y pesa cada vez más
+     obertura()     tijeras: 0 cerradas, 1 abiertas
 
    Unidades: 1 unidad = 100 px = 12,5 cm. Masas de referencia: canica 0,10;
    pelota 0,07; corcho 0,035; bola de acero 0,25.
@@ -75,6 +80,8 @@
 
   /* ---------- Materiales nuevos ---------- */
   const std = (o) => new T.MeshStandardMaterial(o);
+  /** Color intenso: el render espera colores lineales y sin esto salen pálidos. */
+  const viu = (hex) => new T.Color(hex).convertSRGBToLinear();
   const MAT = {
     acer: std({ color: "#dfe5ea", metalness: 0.35, roughness: 0.22 }),
     acerFosc: std({ color: "#8d97a1", metalness: 0.35, roughness: 0.35 }),
@@ -417,6 +424,8 @@
   };
 
   /* Cuerda: no tiene cuerpo propio; la resuelve motor.js. Este sensor solo sirve para tocarla. */
+  MAT.corda = std({ color: viu("#c9302c"), roughness: 0.9 });
+  const GRUIX = 1.9; // grosor respecto a la cuerda de js/base.js
   P.corda = {
     especial: true,
     crear(p, ctx) {
@@ -428,7 +437,7 @@
         acaba(ctx, rb, R().ColliderDesc.cuboid(Math.max(l / 2 - 14, 3) * S, 0.08).setTranslation(TK.X((a.x + b.x) / 2), TK.Y((a.y + b.y) / 2)).setRotation(-Math.atan2(b.y - a.y, b.x - a.x)), "goma", { sensor: true });
       }
       const g = new T.Group(), trams = [];
-      for (let k = 0; k < 26; k++) { const m = TK.cuerda(); m.visible = false; g.add(m); trams.push(m); }
+      const tram = (n) => { while (trams.length <= n) { const m = TK.cuerda(); m.material = MAT.corda; m.visible = false; g.add(m); trams.push(m); } return trams[n]; };
       let i = null;
       i = instancia(p, ctx, [rb], g, () => i && i.dibuixa && i.dibuixa());
       /** Dibuja la cuerda por los puntos (unidades); lo que sobra cuelga. */
@@ -439,15 +448,153 @@
           const a = punts[k - 1], b = punts[k], l = Math.hypot(b.x - a.x, b.y - a.y), recte = l < 0.12 || a.arc;
           const h = recte ? 0 : Math.sqrt((3 * l * Math.max(0, sobra) * (l / total)) / 8), N = recte ? 1 : 8;
           let ax = a.x, ay = a.y;
-          for (let j = 1; j <= N && n < trams.length; j++) {
-            const s = j / N, bx = a.x + (b.x - a.x) * s, by = a.y + (b.y - a.y) * s - 4 * h * s * (1 - s), m = trams[n++], L = Math.hypot(bx - ax, by - ay);
-            m.position.set((ax + bx) / 2, (ay + by) / 2, Z); m.scale.set(1, Math.max(L, 1e-4), 1); m.rotation.set(0, 0, Math.atan2(-(bx - ax), by - ay)); m.visible = true;
+          for (let j = 1; j <= N; j++) {
+            const s = j / N, bx = a.x + (b.x - a.x) * s, by = a.y + (b.y - a.y) * s - 4 * h * s * (1 - s), m = tram(n++), L = Math.hypot(bx - ax, by - ay);
+            m.position.set((ax + bx) / 2, (ay + by) / 2, Z); m.scale.set(GRUIX, Math.max(L, 1e-4), GRUIX); m.rotation.set(0, 0, Math.atan2(-(bx - ax), by - ay)); m.visible = true;
             ax = bx; ay = by;
           }
         }
         for (; n < trams.length; n++) trams[n].visible = false;
       };
+      /** Cuerda cortada: un cabo cuelga de cada enganche. cues = [[punto, largo], ...] */
+      i.cues = (cues) => {
+        trams.forEach((m) => (m.visible = false));
+        cues.forEach(([q, l], k) => { const m = tram(k); m.position.set(q.x, q.y - l / 2, Z); m.scale.set(GRUIX, Math.max(l, 1e-3), GRUIX); m.rotation.set(0, 0, 0); m.visible = true; });
+      };
       if (!p.punts) i.traca(pts.map((q) => ({ x: TK.X(q.x), y: TK.Y(q.y) })), 0.25);
+      return i;
+    },
+  };
+
+  /* ---------- Fuego: vela y coche con vela ----------
+     La llama quema las cuerdas que la tocan, derrite el hielo que tiene al lado
+     y revienta los globos. El viento y el agua la apagan; otra llama la enciende. */
+  const cera = std({ color: viu("#f3dcae"), roughness: 0.55 });
+  const flamaExt = new T.MeshBasicMaterial({ color: viu("#ff7a10"), toneMapped: false }), flamaInt = new T.MeshBasicMaterial({ color: viu("#ffe45c"), toneMapped: false });
+  const brill = new T.MeshBasicMaterial({ color: viu("#ffb52e"), toneMapped: false, transparent: true, opacity: 0.3, depthWrite: false });
+  const formaFlama = () => { const f = new T.Shape(); f.moveTo(0, -0.11); f.bezierCurveTo(0.12, -0.1, 0.09, 0.04, 0, 0.2); f.bezierCurveTo(-0.09, 0.04, -0.12, -0.1, 0, -0.11); return f; };
+  /** Vela de `alt` px sobre (0, y). Devuelve las mallas, la llama y su centro (px). */
+  function espelmaMalla(y, alt) {
+    const g = new T.Group(), a = new T.Mesh(new T.ShapeGeometry(formaFlama(), 12), flamaExt), b = new T.Mesh(new T.ShapeGeometry(formaFlama(), 12), flamaInt), h = new T.Mesh(new T.CircleGeometry(0.3, 24), brill);
+    b.scale.set(0.5, 0.55, 1); b.position.set(0, -0.035, 0.01); h.position.z = -0.02;
+    g.add(h, a, b); g.position.set(0, -(y - alt - 14) * S, Z + 0.1);
+    return { malla: [TK.cilindro(8, 0.16, cera), TK.caja(16, alt, cera, { y: y - alt / 2, r: 4, prof: 0.18 }), TK.caja(2.4, 9, MAT.negre, { y: y - alt - 4, r: 1, prof: 0.04, z: Z }), g].slice(1), flama: g, y: y - alt - 14 };
+  }
+  /** Lo que tienen en común las piezas con llama. */
+  const ambFlama = (p, rb, e) => {
+    const i = { encesa: !p.alt, flama: () => mon(rb, 0, e.y) }, f = Math.random() * 9;
+    i.mou = () => { e.flama.visible = i.encesa; const t = performance.now() / 90 + f; e.flama.scale.set(1 + 0.07 * Math.sin(t), 1 + 0.1 * Math.sin(t * 1.3), 1); };
+    return i;
+  };
+  P.espelma = {
+    graella: 5, fixa: true, alterna: true,
+    crear(p, ctx) {
+      const e = espelmaMalla(24, 46);
+      const i = simple(p, ctx, "fix", (rb) => { caixa(ctx, rb, 26, 10, "metal", { y: 29 }); caixa(ctx, rb, 16, 46, "madera", { y: 1 }); },
+        [TK.caja(30, 10, M.laton, { y: 29, r: 4 }), TK.caja(22, 8, M.laton, { y: 21, r: 3, prof: 0.3 }), ...e.malla], {}, (rb) => ambFlama(p, rb, e));
+      const s = i.sync; i.sync = () => { s(); i.mou(); }; i.sync();
+      return i;
+    },
+  };
+  P.cotxeEspelma = {
+    graella: 5, cau: true, ganxos: [[-52, 0], [52, 0]], alterna: true,
+    crear(p, ctx) {
+      const e = espelmaMalla(-13, 28);
+      const i = cotxe(p, ctx, (ch) => { caixa(ctx, ch, 16, 30, "madera", { y: -26, aj: { d: 0.4 } }); return [TK.caja(30, 6, M.laton, { y: -13, r: 2, prof: 0.42 }), ...e.malla]; }, (ch) => ambFlama(p, ch, e));
+      const s = i.sync; i.sync = () => { s(); i.mou(); }; i.sync();
+      return i;
+    },
+  };
+
+  /* ---------- Hielo y agua ----------
+     Al derretirse, el bloque mengua y toda su masa pasa a gotas. Una gota en un
+     cubo deja de ser gota: suma su masa al cubo y sube el nivel. */
+  PP.GEL = { costat: 46, densitat: 1.7, gotes: 20, temps: 4 };
+  MAT.gel = new T.MeshPhysicalMaterial({ color: viu("#9fdcf5"), roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.8 });
+  MAT.aigua = new T.MeshPhysicalMaterial({ color: viu("#1f86dd"), roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.85 });
+  P.gel = {
+    graella: 5, cau: true,
+    crear(p, ctx) {
+      const { costat: L, densitat, gotes: N, temps } = PP.GEL, massa = L * L * S * S * densitat;
+      const rb = cos(ctx, "din", p.x, p.y, p.angulo, { ccd: true, fre: 0.02, freGir: 0.4 }), col = caixa(ctx, rb, L, L, "vidrio", { aj: { d: densitat, f: 0.02, r: 0.05 }, grups: (0x0080 << 16) | (0xffff & ~0x0040) });
+      col.setFrictionCombineRule(R().CoefficientCombineRule.Min);
+      const bloc = grup([TK.caja(L, L, MAT.gel, { r: 7 }), TK.caja(4, 18, MAT.blanc, { x: -12, y: -6, r: 2, prof: 0.42, ang: 0.5 }), TK.caja(3, 10, MAT.blanc, { x: -4, y: -12, r: 1, prof: 0.42, ang: 0.5 })]), gA = new T.Group();
+      let i0 = null;
+      const i = instancia(p, ctx, [rb], grup([bloc, gA]), () => { posa(bloc, rb); (i0 ? i0.gotes : []).forEach((g) => g.m.position.set(g.rb.translation().x, g.rb.translation().y, Z)); });
+      i0 = i;
+      Object.assign(i, { gel: true, gotes: [], resta: 1, fos: false, cosAigua: [] });
+      let fetes = 0;
+      /** Calor durante dt: mengua y suelta gotas por abajo, del lado de la llama. */
+      i.escalfa = (dt, f) => {
+        if (i.fos) return;
+        i.resta = Math.max(0, i.resta - dt / temps);
+        const k = Math.sqrt(i.resta), c = rb.translation(), h = (L / 2) * S * Math.max(k, 0.12), sg = Math.sign(f.x - c.x) || 1;
+        while (fetes < Math.floor((1 - i.resta) * N + 1e-6)) {
+          fetes++;
+          const d = ctx.mundo.createRigidBody(R().RigidBodyDesc.dynamic().setTranslation(c.x + sg * Math.max(h - 0.04, 0.02), c.y - Math.max(h - 0.06, 0)).setLinvel(sg * 0.3, -0.5).setLinearDamping(1.2));
+          const q = bola(ctx, d, 5, "vidrio", { aj: { f: 0, r: 0.02, d: massa / N / (Math.PI * 0.0025) }, grups: (0x0040 << 16) | (0xffff & ~0x0080) });
+          q.setFrictionCombineRule(R().CoefficientCombineRule.Min);
+          ctx.mapa.set(q.handle, { pieza: i.instAigua });
+          const m = new T.Mesh(new T.SphereGeometry(0.065, 12, 8), MAT.aigua); gA.add(m);
+          i.gotes.push({ rb: d, m, h: q.handle, t: 0 }); i.cosAigua.push(d);
+        }
+        if (i.resta <= 0) { i.fos = true; bloc.visible = false; col.setSensor(true); rb.setBodyType(R().RigidBodyType.Fixed, true); return; }
+        col.setHalfExtents({ x: h, y: h }); bloc.scale.set(Math.max(k, 0.12), Math.max(k, 0.12), 1); rb.wakeUp();
+      };
+      i.treuGota = (g) => { ctx.mapa.delete(g.h); ctx.mundo.removeRigidBody(g.rb); gA.remove(g.m); g.m.geometry.dispose(); i.gotes.splice(i.gotes.indexOf(g), 1); i.cosAigua.splice(i.cosAigua.indexOf(g.rb), 1); };
+      i.massaGota = massa / N;
+      return i;
+    },
+  };
+  // El agua no se coloca: la suelta el hielo. Esta ficha es para su dibujo en la cadena
+  P.aigua = { crear: (p, ctx) => simple(p, ctx, "fix", (rb) => bola(ctx, rb, 9, "vidrio", { sensor: true }), [[-9, 6, 8], [10, 8, 7], [1, -9, 10]].map(([x, y, r]) => { const m = TK.esfera(r, MAT.aigua); m.position.x = x * S; m.position.y = -y * S; return m; })) };
+  P.galleda = {
+    graella: 5, cau: true, ganxos: [[0, -56]],
+    crear(p, ctx) {
+      const metall = std({ color: viu("#8fa9ba"), metalness: 0.35, roughness: 0.35 }), anells = std({ color: viu("#5d7686"), metalness: 0.35, roughness: 0.4 });
+      const fil = (x) => { const m = TK.cuerda(), l = Math.hypot(x, 34); m.material = MAT.acerFosc; m.scale.y = l * S; m.position.set((x / 2) * S, 0.39, Z); m.rotation.z = Math.atan2(x, 34); return m; };
+      const aigua = new T.Mesh(new T.BoxGeometry(0.62, 1, 0.3), MAT.aigua); aigua.visible = false; aigua.position.z = Z;
+      const i = simple(p, ctx, "din", (rb) => {
+        caixa(ctx, rb, 76, 8, "metal", { y: 24, aj: { d: 0.4, r: 0.02 } });
+        for (const x of [-35, 35]) caixa(ctx, rb, 7, 48, "metal", { x, y: 2, aj: { d: 0.4, r: 0.02 } });
+      }, [TK.caja(76, 8, metall, { y: 24, r: 3 }), TK.caja(7, 48, metall, { x: -35, y: 2, r: 2 }), TK.caja(7, 48, metall, { x: 35, y: 2, r: 2 }), TK.caja(70, 46, anells, { y: 2, r: 3, prof: 0.06, z: Z - 0.19 }), aigua, fil(-34), fil(34), anella(0, -56, 5)], { freGir: 2.5 });
+      const rb = i.cuerpos[0];
+      let m = 0;
+      /** Agua que entra: pesa y sube el nivel (un bloque de hielo llena medio cubo). */
+      i.aigua = (massa) => { m += massa; rb.setAdditionalMass(m, true); rb.recomputeMassPropertiesFromColliders(); const h = Math.min(0.4, 0.2 * (m / (PP.GEL.costat ** 2 * S * S * PP.GEL.densitat))); aigua.visible = true; aigua.scale.y = h; aigua.position.y = -0.2 + h / 2; };
+      i.massaAigua = () => m;
+      return i;
+    },
+  };
+
+  /* ---------- Tijeras ----------
+     Un brazo está atornillado y el otro gira. Se cierran si algo cae en el mango
+     de arriba o si una cuerda tira de su ojal hacia abajo. El eje va un poco duro:
+     una cesta vacía no las mueve. Cortan la cuerda que tengan entre las hojas. */
+  PP.TISORES = { obert: 28 * G, ull: [-72, -22], dur: 0.09 };
+  P.tisores = {
+    gira: "pas", graella: 10, fixa: true, ganxos: [PP.TISORES.ull], cosGanxo: 1, alterna: true,
+    crear(p, ctx) {
+      const { obert, ull, dur } = PP.TISORES, a = p.angulo || 0, plast = p.color ? M.gomaAzul : M.gomaRoja;
+      const eix = cos(ctx, "fix", p.x, p.y, a), tau = cos(ctx, "din", p.x, p.y, a + (p.alt ? 0 : obert), { freGir: 3 });
+      tau.setGravityScale(0, true);
+      const inc = Math.atan2(ull[1], ull[0]) - Math.PI, l = Math.hypot(...ull); // inclinación del mango de arriba
+      const mig = { x: ull[0] / 2, y: ull[1] / 2 };
+      caixa(ctx, eix, l - 12, 8, "metal", { x: mig.x, y: -mig.y, ang: -inc });
+      caixa(ctx, tau, l - 12, 8, "metal", { x: mig.x, y: mig.y, ang: inc, aj: { d: 0.6, f: 0.6, r: 0.02 } });
+      bola(ctx, tau, 13, "goma", { x: ull[0], y: ull[1], aj: { d: 0.6, f: 0.7, r: 0.02 } });
+      const j = ctx.mundo.createImpulseJoint(R().JointData.revolute({ x: 0, y: 0 }, { x: 0, y: 0 }), eix, tau, true);
+      j.setLimits(-obert, 0); j.setContactsEnabled(false);
+      const fulla = (m) => { const f = new T.Shape(); f.moveTo(-0.06, 0.07 * m); f.lineTo(0.5, 0.06 * m); f.lineTo(0.78, 0); f.lineTo(-0.06, -0.03 * m); f.closePath(); return TK.extruir(f, MAT.acer, { prof: 0.07, bisel: 0.006, z: Z + 0.05 * m }); };
+      const mango = (m) => { const o = TK.sombra(new T.Mesh(new T.TorusGeometry(0.13, 0.045, 10, 24), plast)); o.position.set(ull[0] * S, -ull[1] * m * S, Z + 0.05 * m); return [TK.caja(l - 14, 9, plast, { x: mig.x, y: mig.y * m, ang: inc * m, r: 4, prof: 0.1, z: Z + 0.05 * m }), o]; };
+      const gF = fixat(grup([fulla(1), ...mango(-1)]), p.x, p.y, a), gM = grup([fulla(-1), ...mango(1), TK.cilindro(6, 0.3, MAT.acerFosc), TK.cilindro(3, 0.32, M.laton)]);
+      const i = instancia(p, ctx, [eix, tau], grup([gF, gM]), () => posa(gM, tau), { tisores: true });
+      i.obertura = () => { const d = -tau.rotation() - a; return Math.atan2(Math.sin(d), Math.cos(d)) / obert; };
+      i.armada = !p.alt;
+      // Roce del eje: las mantiene como estén, abiertas o cerradas
+      i.paso = () => tau.applyTorqueImpulse((i.obertura() > 0.5 ? -1 : 1) * dur * TK.GRAVEDAD * l * S * ctx.mundo.timestep, true);
+      /** Filo (unidades): del eje a la punta. */
+      i.tall = () => [mon(eix, 6, 0), mon(eix, 76, 0)];
       return i;
     },
   };
@@ -458,7 +605,8 @@
     { id: "camins", peces: ["liston", "canal", "bloque", "cuna", "tubo", "codo", "corrugado", "cono", "caja"] },
     { id: "cops", peces: ["domino", "balanci", "catapulta", "pendulo", "coche"] },
     { id: "imants", peces: ["iman", "cotxeIman", "pesa"] },
-    { id: "cordes", peces: ["corda", "politja", "ganxo", "cistella"] },
+    { id: "cordes", peces: ["corda", "politja", "ganxo", "cistella", "tisores"] },
+    { id: "foc", peces: ["espelma", "cotxeEspelma", "gel", "galleda"] },
     { id: "aire", peces: ["globus", "agulla", "cotxeAgulla", "motor", "ventilador", "engranaje100", "engranaje200"] },
     { id: "final", peces: ["salida", "llum", "campana", "meta", "bandera"], nomesLliure: true },
   ];

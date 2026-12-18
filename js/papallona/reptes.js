@@ -1,5 +1,5 @@
 /* =====================================================================
-   papallona/reptes.js — Los 15 retos del Efecto Mariposa (5 por nivel).
+   papallona/reptes.js — Los 21 retos del Efecto Mariposa (7 por nivel).
 
    Cada reto es una máquina a medio montar con una finalidad clara.
      nivell    "facil" | "mitja" | "dificil"
@@ -64,6 +64,15 @@
     { id: "bandera", nivell: "facil", ...PETIT, safata: { politja: 1, corda: 1 },
       peces: [{ tipo: "salida", x: 130, y: 130, bola: "canica" }, { tipo: "cistella", x: 290, y: 260, id: "c", aire: true }, { tipo: "politja", x: 316, y: 50, id: "p1" }, { tipo: "bandera", x: 700, y: 540, id: "b", fi: true }],
       solucio: { peces: [{ tipo: "politja", x: 674, y: 50, id: "p2" }], cordes: [{ a: ["c", 0], b: ["b", 0], vies: ["p1", "p2"] }] } },
+    { id: "cordaCrema", nivell: "facil", ...PETIT, exigeix: ["cotxeEspelma"], safata: { cotxeEspelma: 1 },
+      peces: [{ tipo: "salida", x: 130, y: 90, bola: "bolaAcer" }, { tipo: "canal", x: 270, y: 190, g: 30 }, { tipo: "liston", x: 480, y: 290 }, { tipo: "liston", x: 720, y: 290 },
+        { tipo: "ganxo", x: 540, y: 190, id: "g" }, { tipo: "politja", x: 880, y: 226, id: "p" }, { tipo: "cistella", x: 906, y: 420, id: "c", aire: true }, { tipo: "llum", x: 906, y: 590, fi: true }],
+      cordes: [{ a: ["g", 0], b: ["c", 0], vies: ["p"] }],
+      solucio: { peces: [{ tipo: "cotxeEspelma", x: 440, y: 250 }] } },
+    { id: "tris", nivell: "facil", ...PETIT, exigeix: ["tisores"], safata: { tisores: 1 },
+      peces: [{ tipo: "salida", x: 130, y: 110, bola: "bolaAcer" }, { tipo: "ganxo", x: 410, y: 60, id: "g" }, { tipo: "cistella", x: 410, y: 440, id: "c", aire: true }, { tipo: "llum", x: 410, y: 590, fi: true }],
+      cordes: [{ a: ["g", 0], b: ["c", 0] }],
+      solucio: { peces: [{ tipo: "tisores", x: 350, y: 300 }] } },
 
     /* ---------- MEDIO ---------- */
     { id: "catapulta", nivell: "mitja", exigeix: ["catapulta"], safata: { liston: 1, catapulta: 1, pelota: 1 },
@@ -87,6 +96,15 @@
       peces: [{ tipo: "salida", x: 130, y: 90, bola: "bolaAcer" }, { tipo: "canal", x: 300, y: 185, g: 30 }, { tipo: "liston", x: 650, y: 300 }, { tipo: "pelota", x: 556, y: 260 },
         { tipo: "bloque", x: 900, y: 330, g: 90 }, { tipo: "cistella", x: 836, y: 420, id: "c", aire: true, cal: true }, { tipo: "bandera", x: 1200, y: 700, id: "b", fi: true }],
       solucio: { peces: [{ tipo: "pendulo", x: 480, y: 100 }, { tipo: "politja", x: 862, y: 50, id: "p1" }, { tipo: "politja", x: 1174, y: 50, id: "p2" }], cordes: [{ a: ["c", 0], b: ["b", 0], vies: ["p1", "p2"] }] } },
+    { id: "desglac", nivell: "mitja", exigeix: ["galleda", "aigua"], participa: ["espelma"], safata: { espelma: 1, galleda: 1, corda: 1 },
+      peces: [{ tipo: "salida", x: 130, y: 190, bola: "bolaAcer" }, { tipo: "liston", x: 330, y: 290 }, { tipo: "liston", x: 570, y: 290 }, { tipo: "gel", x: 420, y: 258 }, { tipo: "canal", x: 780, y: 400, g: 15 },
+        { tipo: "politja", x: 976, y: 50, id: "p1" }, { tipo: "politja", x: 1214, y: 50, id: "p2" }, { tipo: "bandera", x: 1240, y: 700, id: "b", fi: true }],
+      solucio: { peces: [{ tipo: "espelma", x: 720, y: 290 }, { tipo: "galleda", x: 950, y: 480, id: "gl", aire: true }], cordes: [{ a: ["gl", 0], b: ["b", 0], vies: ["p1", "p2"] }] } },
+    { id: "ullTisores", nivell: "mitja", exigeix: ["tisores", "ventilador"], safata: { tisores: 1, corda: 1, ventilador: 1 },
+      peces: [{ tipo: "salida", x: 130, y: 90, bola: "bolaAcer" }, { tipo: "cistella", x: 337, y: 520, id: "c", aire: true }, { tipo: "ganxo", x: 430, y: 60, id: "g" }, { tipo: "pesa", x: 430, y: 380, id: "w", aire: true },
+        { tipo: "motor", x: 520, y: 600, cal: true }, { tipo: "liston", x: 850, y: 640 }, { tipo: "pelota", x: 770, y: 600 }, { tipo: "meta", x: 1060, y: 750, fi: true, amb: "pelota" }],
+      cordes: [{ a: ["g", 0], b: ["w", 0] }],
+      solucio: { peces: [{ tipo: "tisores", x: 400, y: 220, id: "t" }, { tipo: "ventilador", x: 600, y: 600 }], cordes: [{ a: ["t", 0], b: ["c", 0] }] } },
 
     /* ---------- DIFÍCIL: todas las piezas a la vista ---------- */
     { id: "granSalt", nivell: "dificil", exigeix: ["catapulta", "ventilador"],
@@ -113,6 +131,17 @@
         { tipo: "llum", x: 1230, y: 770, fi: true }],
       cordes: [{ a: ["g", 0], b: ["c", 0] }],
       solucio: { peces: [...fila(3, 422, 146), { tipo: "ventilador", x: 945, y: 350 }, { tipo: "agulla", x: 1250, y: 350, g: -90 }] } },
+    { id: "tempesta", nivell: "dificil", exigeix: ["ventilador", "aigua"], participa: ["espelma"],
+      peces: [{ tipo: "salida", x: 130, y: 90, bola: "bolaAcer" }, { tipo: "liston", x: 330, y: 190 }, { tipo: "liston", x: 570, y: 190 }, { tipo: "gel", x: 420, y: 158 }, { tipo: "canal", x: 780, y: 300, g: 15 },
+        { tipo: "politja", x: 976, y: 50, id: "p1" }, { tipo: "politja", x: 1264, y: 50, id: "p2" }, { tipo: "cistella", x: 1290, y: 770, id: "k" }, { tipo: "canica", x: 1290, y: 760 },
+        { tipo: "motor", x: 1040, y: 640, cal: true }, { tipo: "bloque", x: 740, y: 780 }, { tipo: "pelota", x: 792, y: 735 }, { tipo: "campana", x: 725, y: 721, fi: true, amb: "pelota" }],
+      solucio: { peces: [{ tipo: "espelma", x: 720, y: 190 }, { tipo: "galleda", x: 950, y: 380, id: "gl", aire: true }, { tipo: "ventilador", x: 1040, y: 720, g: 180 }], cordes: [{ a: ["gl", 0], b: ["k", 0], vies: ["p1", "p2"] }] } },
+    { id: "granVol", nivell: "dificil", exigeix: ["globus", "tisores"], participa: ["cotxeEspelma"],
+      peces: [{ tipo: "salida", x: 130, y: 90, bola: "bolaAcer" }, { tipo: "canal", x: 270, y: 190, g: 30 }, { tipo: "liston", x: 480, y: 290 }, { tipo: "liston", x: 720, y: 290 },
+        { tipo: "ganxo", x: 540, y: 190, id: "g" }, { tipo: "politja", x: 880, y: 226, id: "p" }, { tipo: "pesa", x: 906, y: 400, id: "w", aire: true },
+        { tipo: "ganxo", x: 1000, y: 700, id: "g2" }, { tipo: "globus", x: 1000, y: 490, id: "gb", aire: true, color: 0 }, { tipo: "bandera", x: 1200, y: 740, id: "b", fi: true }],
+      cordes: [{ a: ["g", 0], b: ["w", 0], vies: ["p"] }, { a: ["g2", 0], b: ["gb", 0] }],
+      solucio: { peces: [{ tipo: "cotxeEspelma", x: 440, y: 250 }, { tipo: "tisores", x: 960, y: 590 }], cordes: [{ a: ["gb", 0], b: ["b", 0] }] } },
   ];
   const n = {};
   PP.REPTES.forEach((r) => { n[r.nivell] = (n[r.nivell] || 0) + 1; r.num = n[r.nivell]; });

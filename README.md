@@ -55,7 +55,7 @@ En la barra y en la portada: marca verde = superado, naranja = intentado sin sup
 
 ## Efecto Mariposa
 
-Sección aparte con 15 retos (5 por nivel) y un laboratorio libre: imanes, globos de helio, agujas, cuerdas, poleas, balancines, catapulta, motor y ventilador. Solo cuenta lo que empieza en la bola de salida. Es una página independiente (`papallona.html` y `js/papallona/`) que se abre desde la portada; lo único que la enlaza es la línea de `js/papallona/entrada.js` en `index.html`.
+Sección aparte con 21 retos (7 por nivel) y un laboratorio libre: fuego, hielo y agua, tijeras, imanes, globos de helio, agujas, cuerdas, poleas, balancines, catapulta, motor y ventilador. Solo cuenta lo que empieza en la bola de salida. Es una página independiente (`papallona.html` y `js/papallona/`) que se abre desde la portada; lo único que la enlaza es la línea de `js/papallona/entrada.js` en `index.html`.
 
 La versión anterior a esta sección está en la etiqueta `v1.0-estable`.
 

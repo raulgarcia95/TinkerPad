@@ -120,7 +120,7 @@
     esc.add(new T.HemisphereLight("#fff7ea", "#a68a6a", 0.9));
     const l = new T.DirectionalLight("#ffffff", 0.9); l.position.set(-2, 3, 5); esc.add(l);
     const ctx = { mundo: new TK.R.World({ x: 0, y: 0 }), mapa: new Map() };
-    for (const tipo of PP.CAIXES.flatMap((c) => c.peces)) {
+    for (const tipo of PP.CAIXES.flatMap((c) => c.peces).concat("aigua")) {
       const i = PP.PECES[tipo].crear({ tipo, x: TK.W / 2, y: TK.H / 2, angulo: tipo === "liston" || tipo === "canal" ? 0.26 : tipo === "pendulo" ? 0.7 : 0, fija: true, color: 0 }, ctx);
       esc.add(i.raiz); i.raiz.updateMatrixWorld(true);
       const b = new T.Box3();
@@ -152,6 +152,9 @@
     rebenta: (r) => { audio.toc(9); esclat(r); },
     activat: (r) => afegeixEslavo(r),
     noCompta: () => { if (!E.avisat) { E.avisat = true; avisa(t("noCompta"), 4200); } },
+    talla: () => audio.toc(6),
+    encen: () => audio.clic(),
+    gota: () => audio.toc(0.7),
     tocats: () => avisa(t("tocats"), 6000),
     falta: (l) => avisa(t("falta", { x: l.map((r) => TK.nomPieza(r.tipo)).join(", ") }), 5000),
     superat: () => { audio.fanfarria(); if (E.repte) setTimeout(victoria, 1300); },
@@ -192,7 +195,7 @@
     E.mon.regles = E.repte;
     const ordre = [...E.recs.filter((r) => r.tipo !== "corda"), ...E.recs.filter((r) => r.tipo === "corda")];
     for (const r of ordre) {
-      ["actiu", "de", "assolit", "premut", "trencada", "petat", "q", "tensio", "perIman", "inst"].forEach((k) => delete r[k]);
+      ["actiu", "de", "assolit", "premut", "trencada", "petat", "q", "tensio", "perIman", "calor", "cues", "aigua", "inst"].forEach((k) => delete r[k]);
       E.mon.afegir(r); posaMalla(r);
     }
   }
@@ -209,14 +212,14 @@
   function copia() {
     const idx = new Map(E.recs.filter((r) => r.tipo !== "corda").map((r, k) => [r, k]));
     return JSON.stringify({
-      p: E.recs.filter((r) => r.tipo !== "corda" && !r.bloc).map((r) => ({ t: r.tipo, x: Math.round(r.x * 100) / 100, y: Math.round(r.y * 100) / 100, a: r.angulo, m: r.mirall, c: r.color, b: r.bola })),
+      p: E.recs.filter((r) => r.tipo !== "corda" && !r.bloc).map((r) => ({ t: r.tipo, x: Math.round(r.x * 100) / 100, y: Math.round(r.y * 100) / 100, a: r.angulo, m: r.mirall, c: r.color, b: r.bola, e: r.alt ? 1 : undefined })),
       c: E.recs.filter((r) => r.tipo === "corda" && !r.bloc).map((c) => ({ a: [idx.get(c.a.rec), c.a.k], b: [idx.get(c.b.rec), c.b.k], v: c.vies.map((v) => idx.get(v)) })),
     });
   }
   function recupera(txt) {
     const d = JSON.parse(txt);
     E.recs.filter((r) => !r.bloc).forEach((r) => treuMalla(r));
-    E.recs = [...E.recs.filter((r) => r.bloc && r.tipo !== "corda"), ...d.p.map((q) => ({ tipo: q.t, x: q.x, y: q.y, angulo: q.a || 0, mirall: q.m, color: q.c, bola: q.b, ...(E.lliure && PP.FINALS.includes(q.t) ? { fi: true } : {}) })), ...E.recs.filter((r) => r.bloc && r.tipo === "corda")];
+    E.recs = [...E.recs.filter((r) => r.bloc && r.tipo !== "corda"), ...d.p.map((q) => ({ tipo: q.t, x: q.x, y: q.y, angulo: q.a || 0, mirall: q.m, color: q.c, bola: q.b, alt: !!q.e, ...(E.lliure && PP.FINALS.includes(q.t) ? { fi: true } : {}) })), ...E.recs.filter((r) => r.bloc && r.tipo === "corda")];
     const sense = E.recs.filter((r) => r.tipo !== "corda");
     for (const c of d.c) if (sense[c.a[0]] && sense[c.b[0]]) E.recs.push({ tipo: "corda", a: { rec: sense[c.a[0]], k: c.a[1] }, b: { rec: sense[c.b[0]], k: c.b[1] }, vies: c.v.map((v) => sense[v]) });
     E.sel = null;
@@ -400,6 +403,12 @@
     if (E.mon.solapa(r)) { r.angulo = a0; r.mirall = m0; actualitza(r); E.historia.pop(); avisa(t("noCap"), 2200); return; }
     audio.clic(); canviat();
   }
+  /** Tocar las tijeras las abre o las cierra; tocar una vela la apaga o la enciende. */
+  function alterna(r) {
+    recorda(); r.alt = !r.alt; actualitza(r);
+    if (E.mon.solapa(r)) { r.alt = !r.alt; actualitza(r); E.historia.pop(); avisa(t("noCap"), 2200); return; }
+    audio.clic(); canviat();
+  }
   function treu(rec) {
     if (!rec || rec.bloc || E.jugant) return;
     recorda();
@@ -524,6 +533,7 @@
       }
       return;
     }
+    if (!a.mogut && e.type === "pointerup" && a.rec && !a.nova && E.sel === a.rec && PP.PECES[a.rec.tipo].alterna) { alterna(a.rec); return; }
     if (!a.mogut) { if (a.fletxa && e.type === "pointerup" && E.sel === a.rec) gira(0); return; }
     if (a.nova && (foraLlenc(e) || e.type === "pointercancel")) { treuMalla(a.rec); E.mon.treure(a.rec); E.recs.splice(E.recs.indexOf(a.rec), 1); tria(null); canviat(); return; }
     if (!a.nova && foraLlenc(e) && document.elementFromPoint(e.clientX, e.clientY)?.closest(".caixes")) { Object.assign(a.rec, a.antic); actualitza(a.rec); treu(a.rec); return; } // devolverla a las cajas
