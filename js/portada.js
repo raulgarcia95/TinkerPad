@@ -80,7 +80,7 @@
         <g transform="translate(414 98) rotate(-18)"><rect x="0" y="-9" width="46" height="7" rx="3" fill="url(#lgFusta)" stroke="#9a6a35"/><rect x="0" y="2" width="46" height="7" rx="3" fill="url(#lgFusta)" stroke="#9a6a35"/><circle cx="20" cy="0" r="5" fill="#8a8f98" stroke="#5d626b"/></g>
       <g transform="translate(30 0)">
       <!-- P: listón + engranaje -->${listo(482, 34, 19, 132)}
-        <g class="pt-roda" data-roda><path class="pt-logo-roda" d="${engranaje(526, 78, 36, 12)}" fill="url(#lgFusta)" stroke="#9a6a35" stroke-width="1.5"/><circle cx="526" cy="78" r="13" fill="#f2dcb3" stroke="#9a6a35" stroke-width="1.5"/>${espiga(526, 78)}</g>${espiga(491, 154)}
+        <g class="pt-roda" data-roda=""><path class="pt-logo-roda" d="${engranaje(526, 78, 36, 12)}" fill="url(#lgFusta)" stroke="#9a6a35" stroke-width="1.5"/><circle cx="526" cy="78" r="13" fill="#f2dcb3" stroke="#9a6a35" stroke-width="1.5"/>${espiga(526, 78)}</g>${espiga(491, 154)}
       <!-- a: bola de corcho + listón -->
         <circle data-sorpresa="corcho" cx="597" cy="128" r="31" fill="url(#lgSuro)" stroke="#8f6232" stroke-width="1.5"/>
         <g fill="#8f6232" opacity=".55"><circle cx="587" cy="118" r="2"/><circle cx="604" cy="134" r="2.4"/><circle cx="592" cy="142" r="1.6"/><circle cx="610" cy="116" r="1.7"/></g>${listo(624, 96, 18, 70)}${espiga(633, 154)}
@@ -283,6 +283,7 @@
     boto.disabled = true;
     boto.textContent = "…";
     try { await fer(); }
+    catch (e) { console.error(e); alert(t("pdfNo")); }
     finally { boto.disabled = false; boto.innerHTML = text; }
   }
 

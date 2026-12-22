@@ -39,7 +39,10 @@
   let logoPNG = null;
   async function logo() {
     if (logoPNG) return logoPNG;
-    const svg = TK.Portada.logo().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+    // Pasa por el DOM: como imagen, el SVG debe ser XML estricto (en la portada basta con HTML)
+    const caixa = document.createElement("div");
+    caixa.innerHTML = TK.Portada.logo();
+    const svg = new XMLSerializer().serializeToString(caixa.firstElementChild);
     const img = new Image();
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; });

@@ -109,7 +109,7 @@ La zona docente pide una clave (en el código solo está su huella SHA-256; píd
 
 ## App para tablet (APK)
 
-[Descarga directa del APK](https://raulgarcia95.github.io/TinkerPad/descarrega/TinkerPad.apk): Android 7 o superior, funciona sin internet (lleva dentro Three.js, Rapier, jsPDF, PDF.js y las fuentes). Para instalarla, permite «instalar aplicaciones de origen desconocido». Los PDF se guardan en Descargas/TinkerPad. Cada versión nueva se instala encima de la anterior. Si una tableta ya tenía una versión antigua y Android no la deja actualizar, desinstálala primero.
+[Descarga directa del APK](https://raulgarcia95.github.io/TinkerPad/descarrega/TinkerPad.apk): Android 7 o superior, funciona sin internet (lleva dentro Three.js, Rapier, jsPDF, PDF.js y las fuentes). Para instalarla, permite «instalar aplicaciones de origen desconocido». Los PDF se guardan en Descargas/TinkerPad. Cada versión nueva se instala encima de la anterior. Al abrirse con internet, la app comprueba si hay una versión más nueva (`descarrega/versio.txt`) y propone instalarla; sin internet funciona igual. Si una tableta ya tenía una versión antigua y Android no la deja actualizar, desinstálala primero.
 
 ## Probar desde la consola
 

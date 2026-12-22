@@ -569,7 +569,7 @@
 
   /* ---------- Tijeras ----------
      Un brazo está atornillado y el otro gira. Se cierran si algo cae en el mango
-     de arriba o si una cuerda tira de su ojal hacia abajo. El eje va un poco duro:
+     de arriba o si una cuerda tira de su ojo hacia abajo. El eje va un poco duro:
      una cesta vacía no las mueve. Cortan la cuerda que tengan entre las hojas. */
   PP.TISORES = { obert: 28 * G, ull: [-72, -22], dur: 0.09 };
   P.tisores = {
